@@ -303,19 +303,8 @@ export const HomeNavbar: React.FC = () => {
           <div className="hidden min-[787px]:flex min-[787px]:items-center min-[787px]:gap-5">
             <ThemeToggle />
             <Link href="/play" aria-current={pathname === '/play' ? 'page' : undefined}
-              className="play-nav-link type-navigation relative block py-3 text-text focus-visible:outline-focus-outline">
+              className="type-navigation block py-3 text-text focus-visible:outline-focus-outline">
               Play
-              {pathname !== '/play' && (
-                <span aria-hidden="true" className="play-nav-pixels">
-                  {[-18, -10, -3, 6, 14, 21].map((offset, index) => (
-                    <span key={offset} style={{
-                      '--pixel-x': `${offset}px`,
-                      '--pixel-y': `${9 + (index * 7) % 13}px`,
-                      animationDelay: `${index % 3 * 30}ms`,
-                    } as React.CSSProperties} />
-                  ))}
-                </span>
-              )}
             </Link>
             <div
               className="relative overflow-visible"
