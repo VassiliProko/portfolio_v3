@@ -120,7 +120,7 @@ export default function RootLayout({
           <HomeEnterAnimationProvider>
             <ConditionalNav />
             <MainContentShell>
-              {children}
+              <div className="flex-1">{children}</div>
               <Footer />
             </MainContentShell>
           </HomeEnterAnimationProvider>

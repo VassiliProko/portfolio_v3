@@ -117,7 +117,7 @@ export const HoverMetaPill: React.FC<HoverMetaPillProps> = ({ title = 'Project' 
         className={[
           'relative flex w-full transition-all duration-pill ease-move will-change-[transform,opacity,filter]',
           visibleClass,
-          'group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:blur-0',
+          'group-focus-visible:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:blur-0 group-has-[:focus-visible]:translate-y-0 group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:blur-0',
           'motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-0 motion-reduce:transition-none',
         ].join(' ')}
       >

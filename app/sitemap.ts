@@ -6,6 +6,7 @@ const LAST_MODIFIED = getLastUpdatedIso();
 
 const PAGES = [
   { path: '', priority: 1, changeFrequency: 'monthly' },
+  { path: '/play', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/prettify-minerva', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/dojo-icons', priority: 0.9, changeFrequency: 'monthly' },

@@ -22,7 +22,7 @@ export const MainContentShell: React.FC<MainContentShellProps> = ({ children }) 
 
   return (
     <motion.main
-      className="flex-1 w-full"
+      className="flex w-full flex-1 flex-col"
       initial={false}
       animate={{
         opacity: isVisible ? 1 : 0,

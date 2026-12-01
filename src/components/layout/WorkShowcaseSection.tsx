@@ -1,5 +1,6 @@
 'use client';
 
+import { YINLIN_IMAGE_PREVIEW, DISCORD_SNOWSGIVING_IMAGE_PREVIEW } from '@/src/constants/playground';
 import Link from 'next/link';
 import Image from 'next/image';
 import React from 'react';
@@ -40,24 +41,6 @@ type WorkCardShellProps = {
    * (illustration cards). Default true keeps absolute fill for aspect-ratio cards.
    */
   fillSurface?: boolean;
-};
-
-const YINLIN_IMAGE_PREVIEW: ImagePreviewItem = {
-  src: '/images/optimized/home/yinlin-preview.jpg',
-  name: 'Yinlin Illustration',
-  description: 'Fanart of a Wuthering Waves character',
-  width: 1186,
-  height: 661,
-  captionTone: 'on-dark',
-};
-
-const DISCORD_SNOWSGIVING_IMAGE_PREVIEW: ImagePreviewItem = {
-  src: '/images/optimized/home/discord-snowsgiving-preview.jpg',
-  name: 'Discord Snowsgiving',
-  description:
-    'I won the Best Digital Art Prize (1 of 5 category winners) at Discord Snowsgiving for the "Draw a Wumpus" theme.',
-  width: 1200,
-  height: 675,
 };
 
 const OASIS_IMAGE_PREVIEW: ImagePreviewItem = {

@@ -91,6 +91,7 @@ type ImagePreviewProps = {
   item?: ImagePreviewItem | null;
   /** Gallery mode — enables dots + arrow-key navigation. */
   items?: ImagePreviewItem[];
+  stableGalleryFrame?: boolean;
   /** Controlled index into `items`. */
   activeIndex?: number;
   onActiveIndexChange?: (index: number) => void;
@@ -120,6 +121,17 @@ const slideEase = [0.22, 1, 0.36, 1] as const;
 const enterEase = [0.45, 0, 0.2, 1] as const;
 type PreviewLayoutPhase = 'measuring' | 'entering' | 'settled';
 
+function PreviewCaption({ item }: { item: ImagePreviewItem }) {
+  return (
+    <>
+      <div className="type-label w-full text-text-subtle">{item.name}</div>
+      <p className="type-paragraph m-0 mt-[4px] mb-[4px] w-full max-w-[80ch]">
+        {item.description}
+      </p>
+    </>
+  );
+}
+
 /**
  * Full-screen image lightbox. Pass `items` + `activeIndex` for a gallery
  * (dots + ←/→). Pass a single `item` for one-off previews.
@@ -127,6 +139,7 @@ type PreviewLayoutPhase = 'measuring' | 'entering' | 'settled';
 export const ImagePreview: React.FC<ImagePreviewProps> = ({
   item = null,
   items,
+  stableGalleryFrame = false,
   activeIndex = 0,
   onActiveIndexChange,
   open,
@@ -293,10 +306,14 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
   const imageWidth = activeItem?.width ?? 1200;
   const imageHeight = activeItem?.height ?? 675;
   const intrinsicAspect = imageWidth / imageHeight;
-  const aspect =
+  const itemAspect =
     viewportSize.width < PREVIEW_MOBILE_BREAKPOINT_PX
       ? activeItem?.mobilePreviewAspectRatio ?? intrinsicAspect
       : intrinsicAspect;
+
+  const aspect = stableGalleryFrame
+    ? (viewportSize.width < PREVIEW_MOBILE_BREAKPOINT_PX ? 1 : 16 / 9)
+    : itemAspect;
 
   // Fit image + caption (+ carousel) + top/bottom insets inside the viewport.
   const previewInsetPx =
@@ -465,7 +482,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                     : { duration: 0.34, delay: 0.5, ease: enterEase }
                 }
                 onClick={handleClose}
-                className="flex h-9 w-full shrink-0 cursor-zoom-out items-center justify-end"
+                className="flex h-9 w-full shrink-0 cursor-default items-center justify-end"
               >
                 <button
                   ref={closeButtonRef}
@@ -559,6 +576,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                       <div className="absolute inset-0 flex items-center justify-center">
                         <ShowcaseLoopingVideo
                           sources={activeItem.video.sources}
+                          poster={activeItem.src.endsWith('.webp') ? activeItem.src : undefined}
                           className="pointer-events-none h-full w-auto max-w-full select-none object-contain"
                           ariaLabel={
                             activeItem.alt ??
@@ -581,7 +599,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         src={activeItem.src}
                         alt={activeItem.alt ?? activeItem.description ?? activeItem.name}
                         fill
-                        className="pointer-events-none select-none object-cover"
+                        className={cn('pointer-events-none select-none', stableGalleryFrame ? 'object-contain' : 'object-cover')}
                         sizes={`(max-width: 768px) 100vw, min(100vw, ${PREVIEW_MAX_WIDTH_PX}px)`}
                         priority
                       />
@@ -601,10 +619,16 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                     : { duration: 0.34, delay: 0.5, ease: enterEase }
                 }
               >
-                <div className="relative w-full rounded-image-preview bg-surface-1 p-md">
+                <div className="relative grid w-full rounded-image-preview bg-surface-1 p-md">
+                  {stableGalleryFrame && gallery?.map((slide) => (
+                    <div key={slide.src} aria-hidden="true" className="invisible col-start-1 row-start-1">
+                      <PreviewCaption item={slide} />
+                    </div>
+                  ))}
                   <AnimatePresence initial={false} mode="wait">
                     <motion.div
                       key={`${activeItem.src}-caption`}
+                      className="col-start-1 row-start-1"
                       initial={prefersReducedMotion ? false : { opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={prefersReducedMotion ? undefined : { opacity: 0 }}
@@ -614,12 +638,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                           : { duration: 0.2, ease: slideEase }
                       }
                     >
-                      <div className="type-label w-full text-text-subtle">
-                        {activeItem.name}
-                      </div>
-                      <p className="type-paragraph m-0 mt-[4px] mb-[4px] w-full max-w-[80ch]">
-                        {activeItem.description}
-                      </p>
+                      <PreviewCaption item={activeItem} />
                     </motion.div>
                   </AnimatePresence>
                 </div>

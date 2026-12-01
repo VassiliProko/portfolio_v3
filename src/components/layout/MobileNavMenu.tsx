@@ -53,6 +53,7 @@ export const MobileNavMenuToggle: React.FC<MobileNavMenuToggleProps> = ({
 type MobileNavMenuPanelProps = {
   isOpen: boolean;
   onClose: () => void;
+  isPlayPage: boolean;
   isAboutPage: boolean;
   panelRef?: React.Ref<HTMLDivElement>;
 };
@@ -60,6 +61,7 @@ type MobileNavMenuPanelProps = {
 export const MobileNavMenuPanel: React.FC<MobileNavMenuPanelProps> = ({
   isOpen,
   onClose,
+  isPlayPage,
   isAboutPage,
   panelRef,
 }) => {
@@ -86,20 +88,36 @@ export const MobileNavMenuPanel: React.FC<MobileNavMenuPanelProps> = ({
             'px-[var(--page-margin)] pb-[var(--page-margin)] pt-2xs',
           )}
         >
-          <div className="flex w-full gap-3">
+          <div className="grid w-full grid-cols-3 gap-3">
+            <div className="aspect-square rounded-lg bg-surface-1 transition-colors delay-0 duration-large ease-move hover:bg-surface-2 hover:delay-75 motion-reduce:transition-none">
+              <ThemeToggle className="size-full py-0 hover:opacity-100" />
+            </div>
+            <Link
+              href="/play"
+              aria-current={isPlayPage ? 'page' : undefined}
+              onClick={onClose}
+              className={cn(
+                'type-navigation flex aspect-square items-end justify-center rounded-lg pb-sm text-text',
+                isPlayPage ? 'bg-surface-2' : 'bg-surface-1',
+                'transition-colors duration-micro ease-snap hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-focus-outline',
+                'active:bg-surface-3 active:duration-0 motion-reduce:transition-none',
+              )}
+            >
+              Play
+            </Link>
             <Link
               href="/about"
               prefetch={false}
               onClick={onClose}
               aria-current={isAboutPage ? 'page' : undefined}
-              className="group relative aspect-[2/1] w-2/3 min-w-0 overflow-hidden rounded-lg bg-surface-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
+              className="group relative aspect-square min-w-0 overflow-hidden rounded-lg bg-surface-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
             >
               <Image
                 src={HOME_NAV_MOBILE_ABOUT_IMAGE}
                 alt=""
                 fill
                 className="object-cover"
-                sizes="(max-width: 786px) 66vw, 0px"
+                sizes="(max-width: 786px) 33vw, 0px"
                 priority={false}
               />
               <div
@@ -111,9 +129,7 @@ export const MobileNavMenuPanel: React.FC<MobileNavMenuPanelProps> = ({
               </span>
             </Link>
 
-            <div className="aspect-square w-1/3 shrink-0 rounded-lg bg-surface-1 transition-colors delay-0 duration-large ease-move hover:bg-surface-2 hover:delay-75 motion-reduce:transition-none">
-              <ThemeToggle className="size-full py-0 hover:opacity-100" />
-            </div>
+
           </div>
         </motion.div>
       ) : null}
