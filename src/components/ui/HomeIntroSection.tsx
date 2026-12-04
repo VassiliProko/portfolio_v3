@@ -11,9 +11,6 @@ import { HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS } from '@/src/components/ui/homeIn
 
 const INTRO_TEXT_CLASS = PAGE_INTRO_TEXT_CLASS;
 
-const SUBTITLE_CLASS =
-  'type-paragraph relative z-20 max-w-full cursor-text text-left text-text leading-relaxed';
-
 const GENERAL_LEARNING_HREF = 'https://www.generallearning.com/';
 
 type HomeIntroSectionProps = {
@@ -120,7 +117,6 @@ export const HomeIntroSection: React.FC<HomeIntroSectionProps> = ({
         {' '}
         <IntroSubtitle />
       </StaticIntroHeadline>
-      <div className={SUBTITLE_CLASS}>Recently been learning chess and bouldering.</div>
     </motion.div>
   );
 };

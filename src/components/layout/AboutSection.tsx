@@ -238,10 +238,10 @@ export const AboutSection: React.FC = () => {
         <PageIntro label="About" reveal={introRevealed}>
           <div>
             <p className={PAGE_INTRO_TEXT_CLASS}>
-              Since a young boy drawing choo choo trains, I&apos;ve never stopped making things. Inspired by the endless capacity to create beauty and delight in this world, I think design is a wonderful tool to yield. I hope to build things that improve people&apos;s lives at scale.
+              Since a young boy drawing choo choo trains, I&apos;ve never stopped making things. Inspired by the endless capacity to create beauty and delight in this world, I think design is a wonderful tool to yield that can improve people&apos;s lives at scale.
             </p>
             <p className="type-paragraph">&nbsp;</p>
-            <p className={PAGE_INTRO_TEXT_CLASS}>Originally from Bethesda, Maryland, I enjoy crispy tofu and dragon boat.</p>
+            <p className={PAGE_INTRO_TEXT_CLASS}>Recently I have also been learning chess and bouldering.</p>
           </div>
         </PageIntro>
 
