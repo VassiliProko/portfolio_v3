@@ -25,6 +25,7 @@
   --color-surface-dark-3: #0c0c0e;
   --color-card-bg: #1a1a19;
   --color-text: #18181b;
+  --color-giftcard-veil: #ffffff;
   --color-text-subtle: #555560;
   --color-text-muted: #71717a;
   --color-text-primary: #27E5EF;
@@ -238,6 +239,7 @@
   --color-surface-3: #52525b;
   --color-surface-slate: #3f3f46;
   --color-text: #fafafa;
+  --color-giftcard-veil: #000000;
   --color-text-subtle: #b8b8bf;
   --color-text-muted: #9d9da4;
   --color-text-inverted-1: #18181b;

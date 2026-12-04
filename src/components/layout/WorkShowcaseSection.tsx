@@ -733,8 +733,8 @@ const MathsGenieGiftCardsCaseStudy: React.FC<{ reveal?: boolean; delayMs?: numbe
               className="select-none object-cover"
             />
             <div
-              className="pointer-events-none absolute inset-0 bg-white motion-reduce:transition-none"
-              style={{ opacity: isActive ? 0 : 0.55, transition: `opacity ${GIFTCARD_TRANSITION_MS}ms ${GIFTCARD_EASE}` }}
+              className="pointer-events-none absolute inset-0 motion-reduce:transition-none"
+              style={{ backgroundColor: 'var(--color-giftcard-veil)', opacity: isActive ? 0 : 0.5, transition: `opacity ${GIFTCARD_TRANSITION_MS}ms ${GIFTCARD_EASE}` }}
             />
           </div>
         );
