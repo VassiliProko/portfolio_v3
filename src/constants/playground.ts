@@ -24,14 +24,14 @@ export const playgroundArtworks: ImagePreviewItem[] = [
   {
     src: '/images/optimized/playground/hkustdb-merch.webp',
     name: 'HKUST Dragon Boat',
-    description: 'A dragon framed by waves beneath brush lettering for the 2026–2027 “One Boat One Heart” design.',
+    description: 'HKUSTDB merch design',
     width: 1728,
     height: 2160,
   },
   {
     src: '/images/optimized/playground/bear.webp',
     name: 'Bear',
-    description: 'A bear walks beside a stream beneath a pink flowering tree.',
+    description: 'Digital illustration',
     width: 2160,
     height: 1215,
   },
@@ -59,7 +59,7 @@ export const playgroundArtworks: ImagePreviewItem[] = [
   {
     src: '/images/optimized/playground/heart.webp',
     name: 'Heart',
-    description: 'An animated digital painting exploring the submission of our lives on a heartbeat.',
+    description: 'our hearts beat on',
     width: 2160,
     height: 2160,
     video: {
