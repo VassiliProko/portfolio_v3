@@ -10,6 +10,7 @@ import {
   type ImagePreviewOriginRect,
 } from '@/src/components/ui/ImagePreview';
 import { PopdownReveal, POPDOWN_REVEAL_STAGGER_MS, useMountPopdownReveal } from '@/src/components/ui/PopdownReveal';
+import { PageIntro, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
 import { playgroundArtworks } from '@/src/constants/playground';
 
 const tileClass = 'aspect-square overflow-hidden rounded-lg bg-surface-1';
@@ -22,11 +23,10 @@ export default function ArtworkGrid() {
 
   return (
     <>
-      <PopdownReveal as="header" reveal={revealed} className="flex flex-col gap-3 py-6">
-        <p className="type-label text-text-subtle">PLAYGROUND</p>
-        <h1 className="type-paragraph text-text">Creating with curiosity</h1>
-      </PopdownReveal>
-      <section aria-label="Artwork" className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+      <PageIntro label="PLAYGROUND" reveal={revealed}>
+        <h1 className={PAGE_INTRO_TEXT_CLASS}>Creating with curiosity</h1>
+      </PageIntro>
+      <section aria-label="Artwork" className="grid grid-cols-2 gap-4 pb-12 pt-2 md:grid-cols-3 md:pb-20 md:pt-4 lg:grid-cols-4">
         {playgroundArtworks.map((artwork, index) => (
           <PopdownReveal key={artwork.src} reveal={revealed} delayMs={(index + 1) * POPDOWN_REVEAL_STAGGER_MS}>
             <HoverSurface hoverTitle={artwork.name} className={tileClass}>

@@ -41,6 +41,8 @@ type WorkCardShellProps = {
    * (illustration cards). Default true keeps absolute fill for aspect-ratio cards.
    */
   fillSurface?: boolean;
+  /** Linked cards shrink slightly on hover; set false to keep the card still. */
+  hoverScale?: boolean;
 };
 
 const OASIS_IMAGE_PREVIEW: ImagePreviewItem = {
@@ -134,6 +136,31 @@ const FIGMA_SUMMER_CAMP_IMAGE_PREVIEW: ImagePreviewItem = {
     sources: [...FIGMA_SUMMER_CAMP_VIDEO_SOURCES],
   },
 };
+const CAMDEX_IMAGE_PREVIEW: ImagePreviewItem = {
+  src: '/images/optimized/home/camdex-preview.webp',
+  name: 'Camdex',
+  description: 'A quiz-based camera finder that ranks the best cameras for you',
+  alt: 'Camdex landing page: find your camera, without the research rabbit hole',
+  width: 2880,
+  height: 1800,
+};
+
+// Gift card art in carousel order (ice, calculator, flying). Exported square; corners are rounded in CSS.
+const MATHSGENIE_GIFTCARD_SLIDES = [
+  '/images/optimized/home/mathsgenie-giftcard-1.webp',
+  '/images/optimized/home/mathsgenie-giftcard-2.webp',
+  '/images/optimized/home/mathsgenie-giftcard-3.webp',
+] as const;
+
+const ONEPREP_HERO_IMAGE_PREVIEW: ImagePreviewItem = {
+  src: '/images/optimized/home/oneprep-hero.webp',
+  name: 'OnePrep',
+  description: 'OnePrep brand art with floating islands and slime characters',
+  alt: 'OnePrep wordmark over floating islands with slime characters',
+  width: 1440,
+  height: 800,
+};
+
 type WorkShowcaseSectionProps = {
   visible?: boolean;
   /** Animate the whole grid once (return home visit) instead of staggering cards */
@@ -148,6 +175,9 @@ type ShowcaseCardKey =
   | 'oneprep-onboarding'
   | 'oneprep-app-store-previews'
   | 'mcss'
+  | 'camdex'
+  | 'mathsgenie-giftcards'
+  | 'oneprep-hero'
   | 'coursework-grader'
   | 'test-ui'
   | 'mathsgenie'
@@ -165,7 +195,7 @@ type ShowcaseCardConfig = {
 };
 
 const SHOWCASE_TWO_COLUMN_QUERY = '(min-width: 560px)';
-const SHOWCASE_THREE_COLUMN_QUERY = '(min-width: 920px)';
+const SHOWCASE_THREE_COLUMN_QUERY = '(min-width: 920px)'; // 3 intentionally mirrors the 2-column layout
 
 const subscribeToShowcaseColumnChanges = (onStoreChange: () => void) => {
   if (typeof window === 'undefined') return () => {};
@@ -224,6 +254,7 @@ const WorkCardShell: React.FC<WorkCardShellProps> = ({
   reveal = true,
   delayMs = 0,
   fillSurface = true,
+  hoverScale = true,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const { ref: cardRef, isPointerWithin, localPointer } = usePointerWithinElement<HTMLElement>();
@@ -254,6 +285,7 @@ const WorkCardShell: React.FC<WorkCardShellProps> = ({
     fillSurface ? 'absolute inset-0' : 'relative w-full',
     !hasCustomSurfaceBackground && 'bg-surface-dark-1',
     isLinked &&
+      hoverScale &&
       !prefersReducedMotion &&
       'origin-center transform-gpu transition-transform duration-hover ease-soft will-change-transform group-hover:scale-[0.98] group-focus-visible:scale-[0.98]',
   );
@@ -353,6 +385,7 @@ const McssFeaturedCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = 
       externalHref="https://mcss.ca/"
       className="relative aspect-[1080/727]"
       ariaLabel="Visit the MCSS website"
+      hoverScale={false}
       reveal={reveal}
       delayMs={delayMs}
       hoverTitle="Cultural Website"
@@ -605,6 +638,116 @@ const VisualExplorationsCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number
   );
 };
 
+type StillImageShowcaseCardProps = {
+  reveal?: boolean;
+  delayMs?: number;
+  src: string;
+  alt: string;
+  hoverTitle: string;
+  className: string;
+};
+
+/** Full-bleed still image: hover title only, no zoom and no click action. */
+const StillImageShowcaseCard: React.FC<StillImageShowcaseCardProps> = ({
+  reveal = true,
+  delayMs = 0,
+  src,
+  alt,
+  hoverTitle,
+  className,
+}) => (
+  <WorkCardShell
+    className={className}
+    ariaLabel={hoverTitle}
+    hoverTitle={hoverTitle}
+    reveal={reveal}
+    delayMs={delayMs}
+  >
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      className="pointer-events-none select-none object-cover"
+      sizes="(max-width: 768px) 100vw, 50vw"
+      priority={false}
+    />
+  </WorkCardShell>
+);
+
+const CamdexCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = (props) => (
+  <StillImageShowcaseCard {...props} src={CAMDEX_IMAGE_PREVIEW.src} alt={CAMDEX_IMAGE_PREVIEW.alt ?? 'Camdex'}
+    hoverTitle="Camera discovery app concept" className="aspect-[1440/900]" />
+);
+
+const GIFTCARD_INACTIVE_SCALE = 0.88;
+// Center-to-center distance in slide widths: half of each card (active 1, inactive scaled) plus a ~2.5% gap.
+const GIFTCARD_SLOT_SPACING_PCT = 98;
+const GIFTCARD_TRANSITION_MS = 1400;
+const GIFTCARD_ADVANCE_MS = 3600;
+const GIFTCARD_EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+/** Gift cards slide left; the active card sits centered at full size, others recede under a white veil. */
+const MathsGenieGiftCardsCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = ({
+  reveal = true,
+  delayMs = 0,
+}) => {
+  const prefersReducedMotion = useReducedMotion();
+  const [active, setActive] = React.useState(1);
+
+  React.useEffect(() => {
+    if (prefersReducedMotion || !reveal) return;
+    const id = window.setInterval(() => setActive((value) => value + 1), GIFTCARD_ADVANCE_MS);
+    return () => window.clearInterval(id);
+  }, [prefersReducedMotion, reveal]);
+
+  const slots = [-2, -1, 0, 1, 2].map((offset) => active + offset);
+
+  return (
+    <WorkCardShell
+      className="aspect-[1440/900]"
+      ariaLabel="MathsGenie gift cards"
+      hoverTitle="MathsGenie Gift Cards"
+      reveal={reveal}
+      delayMs={delayMs}
+      style={{ backgroundColor: 'var(--color-surface-1)' }}
+    >
+      {slots.map((slot) => {
+        const distance = slot - active;
+        const isActive = distance === 0;
+        const index = ((slot % MATHSGENIE_GIFTCARD_SLIDES.length) + MATHSGENIE_GIFTCARD_SLIDES.length) % MATHSGENIE_GIFTCARD_SLIDES.length;
+        return (
+          <div
+            key={slot}
+            aria-hidden={!isActive}
+            className="absolute left-1/2 top-1/2 aspect-[8/5] w-[60%] overflow-hidden rounded-xl will-change-transform motion-reduce:transition-none"
+            style={{
+              transform: `translate(calc(-50% + ${distance * GIFTCARD_SLOT_SPACING_PCT}%), -50%) scale(${isActive ? 1 : GIFTCARD_INACTIVE_SCALE})`,
+              transition: `transform ${GIFTCARD_TRANSITION_MS}ms ${GIFTCARD_EASE}`,
+            }}
+          >
+            <Image
+              src={MATHSGENIE_GIFTCARD_SLIDES[index]}
+              alt={isActive ? 'MathsGenie Pro gift card' : ''}
+              fill
+              sizes="(max-width: 768px) 60vw, 30vw"
+              className="select-none object-cover"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-white motion-reduce:transition-none"
+              style={{ opacity: isActive ? 0 : 0.55, transition: `opacity ${GIFTCARD_TRANSITION_MS}ms ${GIFTCARD_EASE}` }}
+            />
+          </div>
+        );
+      })}
+    </WorkCardShell>
+  );
+};
+
+const OnePrepHeroCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = (props) => (
+  <StillImageShowcaseCard {...props} src={ONEPREP_HERO_IMAGE_PREVIEW.src} alt={ONEPREP_HERO_IMAGE_PREVIEW.alt ?? 'OnePrep'}
+    hoverTitle="oneprep.com" className="aspect-[1440/800]" />
+);
+
 const JetpacksCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = ({
   reveal = true,
   delayMs = 0,
@@ -612,7 +755,7 @@ const JetpacksCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = ({
   return (
     <WorkCardShell
       href="/jetpacks"
-      className="aspect-[877/720]"
+      className="aspect-[877/580]"
       ariaLabel="Open Jetpacks case study"
       hoverTitle="Edtech Branding (Mascot)"
       style={{ backgroundColor: 'var(--color-jetpacks-showcase-bg)' }}
@@ -649,10 +792,7 @@ const FigmaSummerCampPreview: React.FC<{ reveal?: boolean; delayMs?: number }> =
         <ShowcaseLoopingVideo
           sources={[...FIGMA_SUMMER_CAMP_VIDEO_SOURCES]}
           shouldPlay={reveal && !previewOpen}
-          className={cn(
-            'h-full w-full object-contain',
-            IMAGE_PREVIEW_TRIGGER_MEDIA_CLASS,
-          )}
+          className="h-full w-full object-contain"
           ariaLabel="Figma Summer Camp bento animation preview"
         />
       </WorkCardShell>
@@ -713,14 +853,14 @@ const WorkColumns: React.FC<{ visible: boolean }> = ({ visible }) => {
   return (
     <div
       className={cn(
-        'grid gap-3',
+        'grid gap-4',
         columnCount === 1 && 'grid-cols-1',
         columnCount === 2 && 'grid-cols-2',
-        columnCount === 3 && 'grid-cols-3',
+        columnCount === 3 && 'grid-cols-2',
       )}
     >
       {columnGroups.map((column, columnIndex) => (
-        <div key={`${columnCount}-${columnIndex}`} className="flex flex-col gap-3">
+        <div key={`${columnCount}-${columnIndex}`} className="flex flex-col gap-4">
           {column.map((card) => (
             <React.Fragment key={card.key}>
               {card.render({ reveal: visible, delayMs: card.delayMs })}
@@ -1017,6 +1157,14 @@ const SHOWCASE_CARD_CONFIGS: ShowcaseCardConfig[] = [
     delayMs: 150,
     render: (props) => <McssFeaturedCaseStudy {...props} />,
   },
+  { key: 'camdex', priority: 9, delayMs: 155, render: (props) => <CamdexCaseStudy {...props} /> },
+  {
+    key: 'mathsgenie-giftcards',
+    priority: 9,
+    delayMs: 160,
+    render: (props) => <MathsGenieGiftCardsCaseStudy {...props} />,
+  },
+  { key: 'oneprep-hero', priority: 9, delayMs: 165, render: (props) => <OnePrepHeroCaseStudy {...props} /> },
   {
     key: 'coursework-grader',
     priority: 9,
@@ -1056,28 +1204,31 @@ const SHOWCASE_CARD_CONFIGS: ShowcaseCardConfig[] = [
  * Discord Snowsgiving and the featured Coursework Grader Rive icon are intentionally
  * omitted from these columns while they are hidden from the homepage.
  */
+const SHOWCASE_LEFT_COLUMN_KEYS: ShowcaseCardKey[] = ['jetpacks', 'mcss', 'camdex', 'mathsgenie-giftcards', 'figma-summer-camp'];
+const SHOWCASE_RIGHT_COLUMN_KEYS: ShowcaseCardKey[] = [
+  'dojo-icons',
+  'prettify-minerva',
+  'oneprep-hero',
+  'oneprep-onboarding',
+];
+
 const SHOWCASE_COLUMN_KEYS: Record<ShowcaseColumnCount, ShowcaseCardKey[][]> = {
+  // Single column interleaves the two columns so neighbours alternate.
   1: [
     [
-      'prettify-minerva',
-      'dojo-icons',
       'jetpacks',
+      'dojo-icons',
       'mcss',
-      'oasis-visual-workspace',
-      'figma-summer-camp',
-      'test-ui',
+      'prettify-minerva',
+      'camdex',
+      'oneprep-hero',
+      'mathsgenie-giftcards',
       'oneprep-onboarding',
+      'figma-summer-camp',
     ],
   ],
-  2: [
-    ['prettify-minerva', 'jetpacks', 'oasis-visual-workspace', 'figma-summer-camp'],
-    ['dojo-icons', 'mcss', 'test-ui', /* 'mathsgenie', */ 'oneprep-onboarding'],
-  ],
-  3: [
-    ['prettify-minerva', 'oasis-visual-workspace', 'figma-summer-camp'],
-    ['dojo-icons', 'mcss', 'test-ui' /* 'mathsgenie' */],
-    ['jetpacks', 'oneprep-onboarding'],
-  ],
+  2: [SHOWCASE_LEFT_COLUMN_KEYS, SHOWCASE_RIGHT_COLUMN_KEYS],
+  3: [SHOWCASE_LEFT_COLUMN_KEYS, SHOWCASE_RIGHT_COLUMN_KEYS],
 };
 
 const getShowcaseColumnGroups = (columnCount: ShowcaseColumnCount) => {

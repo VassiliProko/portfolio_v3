@@ -6,13 +6,13 @@ import type { BlurTextSegment } from '@/src/components/ui/BlurText';
 import { HOME_INTRO_HEADLINE_SEGMENTS, HOME_INTRO_DESCRIPTION_SEGMENTS } from '@/src/components/ui/HomeIntroHeadlineWords';
 import { useHomeEnterAnimation } from '@/src/contexts/HomeEnterAnimationContext';
 
+import { PAGE_INTRO_CLASS, PAGE_INTRO_LABEL_CLASS, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
 import { HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS } from '@/src/components/ui/homeIntroMotion';
 
-const INTRO_TEXT_CLASS =
-  'type-paragraph relative max-w-full cursor-default text-left text-text';
+const INTRO_TEXT_CLASS = PAGE_INTRO_TEXT_CLASS;
 
 const SUBTITLE_CLASS =
-  'type-paragraph relative z-20 max-w-full text-left text-text leading-relaxed';
+  'type-paragraph relative z-20 max-w-full cursor-text text-left text-text leading-relaxed';
 
 const GENERAL_LEARNING_HREF = 'https://www.generallearning.com/';
 
@@ -38,7 +38,10 @@ const IntroSubtitleLink: React.FC<{
   </a>
 );
 
-const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[] }> = ({ segments }) => (
+const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[]; children?: React.ReactNode }> = ({
+  segments,
+  children,
+}) => (
   <p className={INTRO_TEXT_CLASS}>
     {segments.map((segment, index) => {
       const skipLeadingSpace = 'skipLeadingSpace' in segment && segment.skipLeadingSpace;
@@ -53,19 +56,21 @@ const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[] }> = 
         </React.Fragment>
       );
     })}
+    {children}
   </p>
 );
 
 const IntroSubtitle: React.FC = () => (
   <>
-    {'// Currently studying analytics at '}
+    {'Currently studying analytics at '}
     <IntroSubtitleLink href="https://www.mcgill.ca/">
       McGill University
     </IntroSubtitleLink>
     {', previously designing at '}
     <IntroSubtitleLink href={GENERAL_LEARNING_HREF}>
-      General Learning (YC F24)
+      General Learning
     </IntroSubtitleLink>
+    {' (YC F24).'}
   </>
 );
 
@@ -82,7 +87,7 @@ export const HomeIntroSection: React.FC<HomeIntroSectionProps> = ({
 
   return (
     <motion.div
-      className="relative flex w-full max-w-[516px] flex-col items-start gap-6 py-6"
+      className={PAGE_INTRO_CLASS}
       aria-label="Introduction"
       initial={{
         opacity: prefersReducedMotion ? 1 : 0,
@@ -108,13 +113,14 @@ export const HomeIntroSection: React.FC<HomeIntroSectionProps> = ({
     >
       <h1 className="sr-only">Vassili Prokopenko — multidisciplinary product, brand, and web designer</h1>
       <div className="flex w-full flex-col gap-3">
-        <p className="type-label text-text-subtle">Designer</p>
+        <p className={PAGE_INTRO_LABEL_CLASS}>Designer</p>
         <StaticIntroHeadline segments={HOME_INTRO_HEADLINE_SEGMENTS} />
       </div>
-      <StaticIntroHeadline segments={HOME_INTRO_DESCRIPTION_SEGMENTS} />
-      <div className={SUBTITLE_CLASS}>
+      <StaticIntroHeadline segments={HOME_INTRO_DESCRIPTION_SEGMENTS}>
+        {' '}
         <IntroSubtitle />
-      </div>
+      </StaticIntroHeadline>
+      <div className={SUBTITLE_CLASS}>Recently been learning chess and bouldering.</div>
     </motion.div>
   );
 };

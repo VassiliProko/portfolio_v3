@@ -211,7 +211,7 @@
   --motion-easing-move: cubic-bezier(.4,0,.2,1);
 
   /* Layout */
-  --page-max-width: 1800px;
+  --page-max-width: 1280px;
   --page-margin: var(--spacing-md);
   --grid-gutter: 15px;
   --grid-margin: var(--spacing-md);
@@ -238,8 +238,8 @@
   --color-surface-3: #52525b;
   --color-surface-slate: #3f3f46;
   --color-text: #fafafa;
-  --color-text-subtle: #a1a1aa;
-  --color-text-muted: #808085;
+  --color-text-subtle: #b8b8bf;
+  --color-text-muted: #9d9da4;
   --color-text-inverted-1: #18181b;
   --color-text-inverted-2: #52525b;
 
@@ -276,6 +276,12 @@
 @media (min-width: 768px) {
   :root {
     --page-margin: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-margin: clamp(48px, 7vw, 120px);
   }
 }
 

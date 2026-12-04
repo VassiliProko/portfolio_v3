@@ -175,8 +175,8 @@ export const HOME_INTRO_HEADLINE_SEGMENTS = [
   { key: 'munching', content: 'munching' },
   { key: 'and', content: '&' },
   { key: 'cooking', content: 'cooking' },
-  { key: 'delightful', content: <IntroDelightfulWord />, className: 'relative z-10' },
-  { key: 'creations', content: 'creations', className: 'relative z-0', skipLeadingSpace: true },
+  { key: 'delightful', content: 'delightful' },
+  { key: 'creations', content: 'creations' },
   ...'across brand, product, and interaction.'.split(' ').map((content, index) => ({
     key: `practice-${index}`,
     content,
@@ -184,6 +184,6 @@ export const HOME_INTRO_HEADLINE_SEGMENTS = [
 ] as const;
 
 export const HOME_INTRO_DESCRIPTION_SEGMENTS =
-  'I design for a more curious, healthier, and prettier world. By bringing a deep level of care and thought, I believe that we can design a wonderful future.'
+  'I design for a more curious, healthier, and prettier world.'
     .split(' ')
     .map((content, index) => ({ key: `description-${index}`, content }));
