@@ -45,14 +45,14 @@ export const playgroundArtworks: ImagePreviewItem[] = [
   {
     src: '/images/optimized/playground/north-pole.webp',
     name: 'North Pole',
-    description: 'Digital illustration.',
+    description: 'Digital illustration',
     width: 2160,
     height: 1215,
   },
   {
     src: '/images/optimized/playground/wet-reef.webp',
     name: 'Wet Reef',
-    description: 'Digital illustration.',
+    description: 'Digital illustration',
     width: 2160,
     height: 1215,
   },
