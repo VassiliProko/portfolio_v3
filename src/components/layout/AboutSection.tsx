@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { trackEvent } from '@/src/utils/analytics';
 import { cn } from '@/src/utils/cn';
-import { ScrollPopdownReveal } from '@/src/components/ui/PopdownReveal';
+import { PopdownReveal, ScrollPopdownReveal, useMountPopdownReveal } from '@/src/components/ui/PopdownReveal';
+import { PageIntro, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
 import {
   ImagePreview,
   IMAGE_PREVIEW_TRIGGER_MEDIA_CLASS,
@@ -207,46 +208,42 @@ const AboutRoleList: React.FC<AboutRoleListProps> = ({ heading, items }) => {
 };
 
 export const AboutSection: React.FC = () => {
+  const introRevealed = useMountPopdownReveal();
   const [previewIndex, setPreviewIndex] = React.useState<number | null>(null);
   const [previewOriginRect, setPreviewOriginRect] =
     React.useState<ImagePreviewOriginRect | null>(null);
 
   return (
     <section
-      className="w-full py-12 md:py-20"
-      aria-labelledby="about-heading"
+      className="w-full pb-12 md:pb-20"
+      aria-label="About"
       id="about"
     >
       <h1 className="sr-only">About Vassili Prokopenko</h1>
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-xl md:gap-2xl">
-        <ScrollPopdownReveal delayMs={0}>
-          <div className="relative aspect-[760/456] w-full overflow-hidden rounded-sm bg-surface-2">
+      <div className="flex w-full flex-col gap-xl pt-6 md:gap-2xl">
+        <PopdownReveal reveal={introRevealed} className="-mb-4 md:-mb-6">
+          <div className="relative aspect-[5/3] w-full max-w-[516px] overflow-hidden rounded-lg bg-surface-2">
             <Image
               src={ABOUT_HERO_IMAGE}
               alt="Vassili Prokopenko"
               fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 760px"
+              className="object-cover object-[50%_30%]"
+              sizes="(max-width: 560px) 100vw, 516px"
               loading="eager"
               priority
             />
           </div>
-        </ScrollPopdownReveal>
+        </PopdownReveal>
 
-        <ScrollPopdownReveal delayMs={0}>
-          <div className="flex flex-col gap-lg">
-            <h2 id="about-heading" className={ABOUT_SECTION_HEADING_CLASS}>
-              About
-            </h2>
-            <div className="max-w-[672px]">
-              <p className="type-paragraph mb-0">
-                Since a young boy drawing choo choo trains, I&apos;ve never stopped making things. Inspired by the endless capacity to create beauty and delight in this world, I think design is a wonderful tool to yield. I hope to build things that improve people&apos;s lives at scale.
-              </p>
-              <p className="type-paragraph mb-0">&nbsp;</p>
-              <p className="type-paragraph mb-0">Originally from Bethesda, Maryland, I enjoy crispy tofu and dragon boat.</p>
-            </div>
+        <PageIntro label="About" reveal={introRevealed}>
+          <div>
+            <p className={PAGE_INTRO_TEXT_CLASS}>
+              Since a young boy drawing choo choo trains, I&apos;ve never stopped making things. Inspired by the endless capacity to create beauty and delight in this world, I think design is a wonderful tool to yield. I hope to build things that improve people&apos;s lives at scale.
+            </p>
+            <p className="type-paragraph">&nbsp;</p>
+            <p className={PAGE_INTRO_TEXT_CLASS}>Originally from Bethesda, Maryland, I enjoy crispy tofu and dragon boat.</p>
           </div>
-        </ScrollPopdownReveal>
+        </PageIntro>
 
         <ScrollPopdownReveal delayMs={0} className="grid grid-cols-2 gap-2xs md:grid-cols-3">
           {SHOWCASE_IMAGES.map((image, index) => (
