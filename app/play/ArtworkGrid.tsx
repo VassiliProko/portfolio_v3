@@ -13,7 +13,7 @@ import { PopdownReveal, POPDOWN_REVEAL_STAGGER_MS, useMountPopdownReveal } from 
 import { PageIntro, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
 import { playgroundArtworks } from '@/src/constants/playground';
 
-const tileClass = 'aspect-square overflow-hidden rounded-lg bg-surface-1';
+const tileClass = 'overflow-hidden rounded-lg bg-surface-1';
 
 export default function ArtworkGrid() {
   const revealed = useMountPopdownReveal();
@@ -26,36 +26,43 @@ export default function ArtworkGrid() {
       <PageIntro label="PLAYGROUND" reveal={revealed}>
         <h1 className={PAGE_INTRO_TEXT_CLASS}>Creating with curiosity</h1>
       </PageIntro>
-      <section aria-label="Artwork" className="grid grid-cols-2 gap-4 pb-12 pt-2 md:grid-cols-3 md:pb-20 md:pt-4 lg:grid-cols-4">
-        {playgroundArtworks.map((artwork, index) => (
-          <PopdownReveal key={artwork.src} reveal={revealed} delayMs={(index + 1) * POPDOWN_REVEAL_STAGGER_MS}>
-            <HoverSurface hoverTitle={artwork.name} className={tileClass}>
-              <button
-                type="button"
-                className="flex size-full cursor-zoom-in items-center justify-center p-[10%] focus-visible:outline-offset-[-3px] focus-visible:outline-focus-outline"
-                aria-label={`Preview ${artwork.name}`}
-                onClick={(event) => {
-                  setOriginRect(getImagePreviewOriginRect(event.currentTarget.querySelector('img, video')));
-                  setActiveIndex(index);
-                  setOpen(true);
-                }}
-              >
-                {artwork.video ? (
-                  <ShowcaseLoopingVideo
-                    sources={artwork.video.sources}
-                    poster={artwork.src}
-                    ariaLabel={artwork.name}
-                    shouldPlay={!open}
-                    className="aspect-square w-full rounded-[calc(var(--radius)/2)] object-contain"
-                  />
-                ) : (
-                  <Image src={artwork.src} alt={artwork.name} width={artwork.width} height={artwork.height}
-                  className="h-auto max-h-full w-auto max-w-full rounded-[calc(var(--radius)/2)] object-contain"
-                  sizes="(min-width: 1024px) 20vw, (min-width: 768px) 27vw, 40vw" />
-                )}
-              </button>
-            </HoverSurface>
-          </PopdownReveal>
+      <section aria-label="Artwork" className="grid grid-cols-2 items-start gap-4 pb-12 pt-2 md:pb-20 md:pt-4">
+        {[0, 1].map((column) => (
+          <div key={column} className="flex flex-col gap-4">
+            {playgroundArtworks.map((artwork, index) => {
+              if (index % 2 !== column) return null;
+              return (
+                <PopdownReveal key={artwork.src} reveal={revealed} delayMs={(index + 1) * POPDOWN_REVEAL_STAGGER_MS}>
+                  <HoverSurface hoverTitle={artwork.name} className={tileClass}>
+                    <button
+                      type="button"
+                      className="block w-full cursor-zoom-in focus-visible:outline-offset-[-3px] focus-visible:outline-focus-outline"
+                      aria-label={`Preview ${artwork.name}`}
+                      onClick={(event) => {
+                        setOriginRect(getImagePreviewOriginRect(event.currentTarget.querySelector('img, video')));
+                        setActiveIndex(index);
+                        setOpen(true);
+                      }}
+                    >
+                      {artwork.video ? (
+                        <ShowcaseLoopingVideo
+                          sources={artwork.video.sources}
+                          poster={artwork.src}
+                          ariaLabel={artwork.name}
+                          shouldPlay={!open}
+                          className="block aspect-square w-full object-cover"
+                        />
+                      ) : (
+                        <Image src={artwork.src} alt={artwork.name} width={artwork.width} height={artwork.height}
+                          className="block h-auto w-full"
+                          sizes="(min-width: 1280px) 600px, 50vw" />
+                      )}
+                    </button>
+                  </HoverSurface>
+                </PopdownReveal>
+              );
+            })}
+          </div>
         ))}
         <ImagePreview stableGalleryFrame items={playgroundArtworks} activeIndex={activeIndex} onActiveIndexChange={setActiveIndex}
           open={open} onClose={() => setOpen(false)} originRect={originRect} />
