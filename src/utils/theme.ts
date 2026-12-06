@@ -25,14 +25,11 @@ export function getStoredTheme(): Theme | null {
   return null;
 }
 
-export function getSystemTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
+const DEFAULT_THEME: Theme = 'light';
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
+/** The visitor's saved choice, otherwise light (the system preference is ignored). */
 export function resolveTheme(): Theme {
-  return getStoredTheme() ?? getSystemTheme();
+  return getStoredTheme() ?? DEFAULT_THEME;
 }
 
 /** Snapshot for useSyncExternalStore — always the resolved effective theme. */
@@ -40,10 +37,8 @@ export function getThemeSnapshot(): Theme {
   return resolveTheme();
 }
 
-const SERVER_THEME_SNAPSHOT: Theme = 'light';
-
 export function getServerThemeSnapshot(): Theme {
-  return SERVER_THEME_SNAPSHOT;
+  return DEFAULT_THEME;
 }
 
 let themeTransitionTimeout: ReturnType<typeof setTimeout> | undefined;
