@@ -26,13 +26,14 @@ export default function ArtworkGrid() {
       <PageIntro label="PLAYGROUND" reveal={revealed}>
         <h1 className={PAGE_INTRO_TEXT_CLASS}>Creating with curiosity</h1>
       </PageIntro>
-      <section aria-label="Artwork" className="grid grid-cols-2 items-start gap-4 pb-12 pt-2 md:pb-20 md:pt-4">
+      <section aria-label="Artwork" className="flex flex-col gap-4 min-[560px]:grid min-[560px]:grid-cols-2 min-[560px]:items-start pb-12 pt-2 md:pb-20 md:pt-4">
         {[0, 1].map((column) => (
-          <div key={column} className="flex flex-col gap-4">
+          <div key={column} className="contents min-[560px]:flex min-[560px]:flex-col min-[560px]:gap-4">
             {playgroundArtworks.map((artwork, index) => {
               if (index % 2 !== column) return null;
               return (
-                <PopdownReveal key={artwork.src} reveal={revealed} delayMs={(index + 1) * POPDOWN_REVEAL_STAGGER_MS}>
+                <div key={artwork.src} style={{ order: index }}>
+                <PopdownReveal reveal={revealed} delayMs={(index + 1) * POPDOWN_REVEAL_STAGGER_MS}>
                   <HoverSurface hoverTitle={artwork.name} className={tileClass}>
                     <button
                       type="button"
@@ -55,11 +56,12 @@ export default function ArtworkGrid() {
                       ) : (
                         <Image src={artwork.src} alt={artwork.name} width={artwork.width} height={artwork.height}
                           className="block h-auto w-full"
-                          sizes="(min-width: 1280px) 600px, 50vw" />
+                          sizes="(min-width: 1280px) 600px, (min-width: 560px) 50vw, 100vw" />
                       )}
                     </button>
                   </HoverSurface>
                 </PopdownReveal>
+                </div>
               );
             })}
           </div>

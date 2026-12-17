@@ -645,9 +645,10 @@ type StillImageShowcaseCardProps = {
   alt: string;
   hoverTitle: string;
   className: string;
+  externalHref?: string;
 };
 
-/** Full-bleed still image: hover title only, no zoom and no click action. */
+/** Full-bleed still image: hover title only, no zoom. Links out when `externalHref` is set. */
 const StillImageShowcaseCard: React.FC<StillImageShowcaseCardProps> = ({
   reveal = true,
   delayMs = 0,
@@ -655,9 +656,11 @@ const StillImageShowcaseCard: React.FC<StillImageShowcaseCardProps> = ({
   alt,
   hoverTitle,
   className,
+  externalHref,
 }) => (
   <WorkCardShell
     className={className}
+    externalHref={externalHref}
     ariaLabel={hoverTitle}
     hoverTitle={hoverTitle}
     reveal={reveal}
@@ -745,7 +748,7 @@ const MathsGenieGiftCardsCaseStudy: React.FC<{ reveal?: boolean; delayMs?: numbe
 
 const OnePrepHeroCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = (props) => (
   <StillImageShowcaseCard {...props} src={ONEPREP_HERO_IMAGE_PREVIEW.src} alt={ONEPREP_HERO_IMAGE_PREVIEW.alt ?? 'OnePrep'}
-    hoverTitle="oneprep.com" className="aspect-[1440/800]" />
+    hoverTitle="oneprep.com" externalHref="https://oneprep.com" className="aspect-[1440/800]" />
 );
 
 const JetpacksCaseStudy: React.FC<{ reveal?: boolean; delayMs?: number }> = ({
