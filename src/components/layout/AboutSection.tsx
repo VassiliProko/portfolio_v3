@@ -142,6 +142,13 @@ const EXPERIENCES: AboutRoleEntry[] = [
 
 const COMMUNITY_ROLES: AboutRoleEntry[] = [
   {
+    title: 'Claude Builder Club',
+    subtitle: 'Designer & Hackathon Associate',
+    date: 'Fall 2026 - Present',
+    href: 'https://www.claudebuildersmcgill.ca/hackathon',
+    imageSrc: '/images/optimized/about/community-claude.jpeg',
+  },
+  {
     title: 'MCSS',
     subtitle: 'Graphic & Web Designer',
     date: 'Fall 2024 - Present',
