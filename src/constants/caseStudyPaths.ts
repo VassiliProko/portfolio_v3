@@ -2,6 +2,7 @@ export const CASE_STUDY_PATHS = [
   '/prettify-minerva',
   '/dojo-icons',
   '/jetpacks',
+  '/mcss',
 ] as const;
 
 export function isCaseStudyPath(pathname: string) {

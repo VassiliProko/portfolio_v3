@@ -7,6 +7,7 @@ import { getPopdownRevealProps } from '@/src/components/ui/PopdownReveal';
 import { useReducedMotion } from 'motion/react';
 import { cn } from '@/src/utils/cn';
 import { GeneralLearningPreview } from '@/src/components/layout/GeneralLearningPreview';
+import { PrettifyMinervaPreview } from '@/src/components/layout/PrettifyMinervaPreview';
 
 type HighlightedProject = {
   title: string;
@@ -42,11 +43,12 @@ export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
     href: '/prettify-minerva',
     tint: 'var(--color-highlight-prettify-minerva)',
     image: '/images/optimized/home/highlight-prettify-minerva-v2.webp',
+    Preview: PrettifyMinervaPreview,
   },
   {
     title: 'McGill Chinese Students’ Society',
     description: 'Website and graphics for McGill’s Chinese student community',
-    href: 'https://mcss.ca/',
+    href: '/mcss',
     tint: 'var(--color-highlight-mcss)',
     image: '/images/optimized/home/highlight-mcss.webp',
   },
