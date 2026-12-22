@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { useReducedMotion, useInView } from 'motion/react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { motion, useReducedMotion, useInView, type MotionStyle } from 'motion/react';
 import { Alignment, Fit, Layout, useRive } from '@rive-app/react-canvas';
 
 const RIVE_SRC = '/images/optimized/jetpacks/rive/jetpacks-loading-flying.riv';
@@ -112,8 +112,24 @@ function JetpacksFlyingMark({ playing }: { playing: boolean }) {
   );
 }
 
-export function JetpacksShowcaseLockup({ playing = true }: { playing?: boolean }) {
+export function JetpacksShowcaseLockup({
+  playing = true,
+  markStyle,
+  renderWordmark,
+}: {
+  playing?: boolean;
+  /** Extra motion for the mascot. */
+  markStyle?: MotionStyle;
+  /** Draws something else in the wordmark's box. */
+  renderWordmark?: (style: CSSProperties) => ReactNode;
+}) {
   const logomarkPlacement = getScaledLogomarkPlacement();
+  const wordmarkBox: CSSProperties = {
+    left: percent(WORDMARK_LEFT, LOCKUP_WIDTH),
+    top: percent(WORDMARK_TOP, LOCKUP_HEIGHT),
+    width: percent(WORDMARK_WIDTH, LOCKUP_WIDTH),
+    height: percent(WORDMARK_HEIGHT, LOCKUP_HEIGHT),
+  };
 
   return (
     <div className="flex h-full w-full items-center justify-center px-md py-sm" aria-hidden>
@@ -121,26 +137,25 @@ export function JetpacksShowcaseLockup({ playing = true }: { playing?: boolean }
         className="relative w-[88%] max-w-[360px]"
         style={{ aspectRatio: `${LOCKUP_WIDTH} / ${LOCKUP_HEIGHT}` }}
       >
-        <div
+        <motion.div
           className="absolute overflow-visible"
-          style={logomarkPlacement}
+          style={{ ...logomarkPlacement, ...markStyle }}
         >
           <JetpacksFlyingMark playing={playing} />
-        </div>
-        <Image
-          src={WORDMARK_SRC}
-          alt=""
-          width={WORDMARK_WIDTH}
-          height={WORDMARK_HEIGHT}
-          className="pointer-events-none absolute select-none object-contain"
-          style={{
-            left: percent(WORDMARK_LEFT, LOCKUP_WIDTH),
-            top: percent(WORDMARK_TOP, LOCKUP_HEIGHT),
-            width: percent(WORDMARK_WIDTH, LOCKUP_WIDTH),
-            height: percent(WORDMARK_HEIGHT, LOCKUP_HEIGHT),
-          }}
-          sizes="(max-width: 768px) 50vw, 220px"
-        />
+        </motion.div>
+        {renderWordmark ? (
+          renderWordmark(wordmarkBox)
+        ) : (
+          <Image
+            src={WORDMARK_SRC}
+            alt=""
+            width={WORDMARK_WIDTH}
+            height={WORDMARK_HEIGHT}
+            className="pointer-events-none absolute select-none object-contain"
+            style={wordmarkBox}
+            sizes="(max-width: 768px) 50vw, 220px"
+          />
+        )}
       </div>
     </div>
   );

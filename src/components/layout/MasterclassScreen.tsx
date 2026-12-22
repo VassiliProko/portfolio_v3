@@ -20,6 +20,8 @@ type MasterclassScreenProps = {
   lessons: FadeClip;
   cursor: FadeClip;
   comment: PopClip;
+  /** The title and lessons leave the way they came as the next screen takes over. */
+  exit: FadeClip;
 };
 
 /**
@@ -27,7 +29,7 @@ type MasterclassScreenProps = {
  * the video card, then the title and lessons slide in, a cursor glides over and its comment types itself.
  * It has no background: the OnePrep screen underneath is the same blue.
  */
-export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morph, title, lessons, cursor, comment }) => {
+export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morph, title, lessons, cursor, comment, exit }) => {
   const grown = useTransform(time, (t) => fadeAt(t, morph));
   const at = (i: number) => (p: number) => CHAT_CARD[i] + (VIDEO_CARD[i] - CHAT_CARD[i]) * p;
   const left = useTransform(grown, (p) => `${at(0)(p)}%`);
@@ -40,9 +42,9 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
   const videoOpacity = useTransform(grown, (p) => Math.min(1, Math.max(0, (p - 0.1) / 0.6)));
   const ringOpacity = useTransform(grown, (p) => Math.max(0, (p - 0.8) / 0.2));
 
-  const titleX = useTransform(time, (t) => `${(fadeAt(t, title) - 1) * 40}%`);
+  const titleX = useTransform(time, (t) => `${(fadeAt(t, title) - 1 - fadeAt(t, exit)) * 40}%`);
   const titleOpacity = useTransform(time, (t) => fadeAt(t, title));
-  const lessonsY = useTransform(time, (t) => `${(1 - fadeAt(t, lessons)) * 60}%`);
+  const lessonsY = useTransform(time, (t) => `${(1 - fadeAt(t, lessons) + fadeAt(t, exit)) * 60}%`);
   const lessonsOpacity = useTransform(time, (t) => fadeAt(t, lessons));
 
   const cursorX = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 150}%`);
