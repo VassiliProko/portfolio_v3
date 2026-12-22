@@ -91,13 +91,6 @@ const GeneralLearningTimeline: React.FC<{ project: Project }> = ({ project }) =>
     project.title,
     {
       duration: timingEnd(DEFAULTS),
-      iconScreen: fadeConfig(DEFAULTS.iconScreen),
-      icons: {
-        icon1: popConfig(DEFAULTS.icons[0]),
-        icon2: popConfig(DEFAULTS.icons[1]),
-        icon3: popConfig(DEFAULTS.icons[2]),
-        icon4: popConfig(DEFAULTS.icons[3]),
-      },
       onboardingScreen: fadeConfig(DEFAULTS.onboardingScreen),
       phoneEnter: fadeConfig(DEFAULTS.phoneEnter),
       phoneExit: fadeConfig(DEFAULTS.phoneExit),
@@ -106,9 +99,17 @@ const GeneralLearningTimeline: React.FC<{ project: Project }> = ({ project }) =>
       titleEnter: fadeConfig(DEFAULTS.titleEnter),
       lessonsEnter: fadeConfig(DEFAULTS.lessonsEnter),
       cursorMove: fadeConfig(DEFAULTS.cursorMove),
-      comment: popConfig(DEFAULTS.comment),
+      comment: fadeConfig(DEFAULTS.comment),
       giftScreen: fadeConfig(DEFAULTS.giftScreen),
       sweep: fadeConfig(DEFAULTS.sweep),
+      giftZoom: fadeConfig(DEFAULTS.giftZoom),
+      iconScreen: fadeConfig(DEFAULTS.iconScreen),
+      icons: {
+        icon1: popConfig(DEFAULTS.icons[0]),
+        icon2: popConfig(DEFAULTS.icons[1]),
+        icon3: popConfig(DEFAULTS.icons[2]),
+        icon4: popConfig(DEFAULTS.icons[3]),
+      },
       jetpacksScreen: fadeConfig(DEFAULTS.jetpacksScreen),
       outro: fadeConfig(DEFAULTS.outro),
       coverRest: DEFAULTS.coverRest,
@@ -128,9 +129,10 @@ const GeneralLearningTimeline: React.FC<{ project: Project }> = ({ project }) =>
     titleEnter: readFade(timeline.titleEnter, DEFAULTS.titleEnter),
     lessonsEnter: readFade(timeline.lessonsEnter, DEFAULTS.lessonsEnter),
     cursorMove: readFade(timeline.cursorMove, DEFAULTS.cursorMove),
-    comment: readPop(timeline.comment, DEFAULTS.comment),
+    comment: readFade(timeline.comment, DEFAULTS.comment),
     giftScreen: readFade(timeline.giftScreen, DEFAULTS.giftScreen),
     sweep: readFade(timeline.sweep, DEFAULTS.sweep),
+    giftZoom: readFade(timeline.giftZoom, DEFAULTS.giftZoom),
     jetpacksScreen: readFade(timeline.jetpacksScreen, DEFAULTS.jetpacksScreen),
     outro: readFade(timeline.outro, DEFAULTS.outro),
     coverRest: { at: timeline.coverRest.at, duration: timeline.coverRest.duration },
@@ -152,10 +154,10 @@ const GeneralLearningTimeline: React.FC<{ project: Project }> = ({ project }) =>
         }}
         screens={[
           { name: 'Cover', at: 0, rest: 0 },
-          { name: 'Icons', at: timing.iconScreen.at, rest: timing.onboardingScreen.at - 0.05 },
           { name: 'OnePrep', at: timing.onboardingScreen.at, rest: timing.phoneExit.at },
           { name: 'Masterclass', at: timing.masterclassScreen.at, rest: timing.giftScreen.at - 0.05 },
-          { name: 'Gift cards', at: timing.giftScreen.at, rest: timing.jetpacksScreen.at - 0.05 },
+          { name: 'Gift cards', at: timing.giftScreen.at, rest: timing.giftZoom.at - 0.05 },
+          { name: 'Icons', at: timing.iconScreen.at, rest: timing.jetpacksScreen.at - 0.05 },
           { name: 'Jetpacks', at: timing.jetpacksScreen.at, rest: timing.outro.at - 0.1 },
         ]}
       />

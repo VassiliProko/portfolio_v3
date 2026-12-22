@@ -4,10 +4,9 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import '@/src/components/ui/OnePrepOnboardingPreview.module.css';
-import { fadeAt, popAt, type FadeClip, type PopClip } from '@/src/components/layout/previewTiming';
+import { fadeAt, type FadeClip } from '@/src/components/layout/previewTiming';
 
 const COMMENT = 'it has to be infinite!';
-const TYPE_S = 0.3;
 /** [left, top, width, height] in % of the stage, and corner radius in cqw. */
 const CHAT_CARD = [34.47, 38.04, 31.07, 55.6, 2.2];
 const VIDEO_CARD = [40, 10, 55, 64.32, 4.9];
@@ -19,7 +18,8 @@ type MasterclassScreenProps = {
   title: FadeClip;
   lessons: FadeClip;
   cursor: FadeClip;
-  comment: PopClip;
+  /** Types itself over this clip, riding along with the cursor. */
+  comment: FadeClip;
   /** The title and lessons leave the way they came as the next screen takes over. */
   exit: FadeClip;
 };
@@ -47,15 +47,13 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
   const lessonsY = useTransform(time, (t) => `${(1 - fadeAt(t, lessons) + fadeAt(t, exit)) * 60}%`);
   const lessonsOpacity = useTransform(time, (t) => fadeAt(t, lessons));
 
-  const cursorX = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 150}%`);
-  const cursorY = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 130}%`);
-  const cursorOpacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - cursor.at) / 0.15)));
-  const bubble = useTransform(time, (t) => 0.4 + 0.6 * popAt(t, comment));
-  const bubbleOpacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - comment.at) / 0.08)));
-  const typed = useTransform(time, (t) =>
-    COMMENT.slice(0, Math.round(Math.min(1, Math.max(0, (t - comment.at - 0.05) / TYPE_S)) * COMMENT.length)),
-  );
-  const untyped = useTransform(typed, (text) => COMMENT.slice(text.length));
+  // The cursor and its comment move as one; offsets are in % of the stage.
+  const pointerX = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 14}%`);
+  const pointerY = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 22}%`);
+  const pointerOpacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - cursor.at) / 0.15)));
+  const bubbleOpacity = useTransform(time, (t) => (t >= comment.at ? 1 : 0));
+  const typed = useTransform(time, (t) => COMMENT.slice(0, Math.ceil(fadeAt(t, comment) * COMMENT.length)));
+  const caretOpacity = useTransform(time, (t) => (t < comment.at + comment.duration ? 1 : 0));
 
   return (
     <div className="absolute inset-0 overflow-hidden [container-type:size]">
@@ -78,19 +76,18 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
           <Image src={`${IMAGES}-card.webp`} alt="" fill sizes="360px" className="object-cover" />
         </motion.div>
       </motion.div>
-      <motion.div
-        className="absolute left-[57.56%] top-[15.48%] flex h-[13.07%] w-[34.36%] origin-bottom-left items-center justify-center whitespace-pre rounded-[2.1cqw] bg-[#11bad0] font-['OnePrep_DM_Sans'] text-[3.78cqw] font-medium leading-none tracking-[-0.04em] text-white"
-        style={{ scale: bubble, opacity: bubbleOpacity }}
-      >
-        <motion.span>{typed}</motion.span>
-        {/* Holds the space so the text does not shift while typing. */}
-        <motion.span className="opacity-0">{untyped}</motion.span>
-      </motion.div>
-      <motion.div
-        className="absolute left-[52.74%] top-[27.43%] aspect-[135.479/134.935] w-[9.48%]"
-        style={{ x: cursorX, y: cursorY, opacity: cursorOpacity }}
-      >
-        <Image src="/images/optimized/home/highlight-masterclass-cursor.svg" alt="" fill sizes="60px" />
+      <motion.div className="absolute inset-0" style={{ x: pointerX, y: pointerY, opacity: pointerOpacity }}>
+        {/* Sits at the cursor's top right, like a Figma comment, and widens as it is typed. */}
+        <motion.div
+          className="absolute left-[57.56%] top-[15.48%] flex h-[13.07%] items-center whitespace-pre rounded-[2.1cqw] rounded-bl-[0.5cqw] bg-[#11bad0] px-[2.4cqw] font-['OnePrep_DM_Sans'] text-[3.78cqw] font-medium leading-none tracking-[-0.04em] text-white"
+          style={{ opacity: bubbleOpacity }}
+        >
+          <motion.span>{typed}</motion.span>
+          <motion.span className="ml-[0.3cqw] h-[4cqw] w-[0.35cqw] bg-white" style={{ opacity: caretOpacity }} />
+        </motion.div>
+        <div className="absolute left-[52.74%] top-[27.43%] aspect-[135.479/134.935] w-[9.48%]">
+          <Image src="/images/optimized/home/highlight-masterclass-cursor.svg" alt="" fill sizes="60px" />
+        </div>
       </motion.div>
     </div>
   );

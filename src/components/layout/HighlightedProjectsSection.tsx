@@ -24,7 +24,7 @@ export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
   {
     title: 'General Learning (YC F24)',
     description: 'Crafting edtech experiences for 1,500,000+ learners',
-    href: 'https://www.generallearning.com/',
+    href: '/generallearning',
     tint: 'var(--color-highlight-general-learning)',
     image: '/images/optimized/home/highlight-general-learning-v3.webp',
     Preview: GeneralLearningPreview,
@@ -101,7 +101,7 @@ const ProjectCard: React.FC<{ project: HighlightedProject; priority: boolean }> 
   );
 
   const className =
-    'group relative isolate flex w-full flex-col gap-3 rounded-lg focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline';
+    'group relative isolate flex h-full w-full flex-col gap-3 rounded-lg focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline';
 
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...previewHandlers}>

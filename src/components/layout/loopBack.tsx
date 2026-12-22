@@ -13,7 +13,6 @@ type Time = MotionValue<number>;
 
 const ENTER = cubicBezier(0.22, 1, 0.36, 1);
 const MOVE = cubicBezier(0.65, 0, 0.35, 1);
-const LEAVE = cubicBezier(0.5, 0, 0.75, 0);
 /** The wordmark's purple on the cover. */
 const COVER_INK = '#503c90';
 
@@ -27,8 +26,8 @@ const phase = (t: number, clip: FadeClip, start: number, length: number, ease = 
 /** How far the dark backdrop has lifted off the cover. */
 export const revealAt = (t: number, clip: FadeClip) => phase(t, clip, 0.68, 0.24);
 
-/** The mascot takes off upwards as the letters start to go. */
-export const markExitAt = (t: number, clip: FadeClip) => phase(t, clip, 0, 0.3, LEAVE);
+/** The mascot just slips away, out of the letters' way. */
+export const markExitAt = (t: number, clip: FadeClip) => phase(t, clip, 0, 0.16);
 
 const RollingLetter: React.FC<{ d: string; y: MotionValue<string> }> = ({ d, y }) => (
   <motion.path d={d} style={{ y }} />

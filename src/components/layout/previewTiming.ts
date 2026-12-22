@@ -9,9 +9,7 @@ export type FadeClip = { at: number; duration: number; ease: Ease };
 export type PopClip = { at: number; duration: number; bounce: number };
 
 export type GeneralLearningTiming = {
-  /** Screens cut in at `at`; they have no transition of their own. */
-  iconScreen: FadeClip;
-  icons: PopClip[];
+  /** Screens cut in at `at`. */
   onboardingScreen: FadeClip;
   phoneEnter: FadeClip;
   /** The phone drops away while its chat card lifts off. */
@@ -22,9 +20,15 @@ export type GeneralLearningTiming = {
   titleEnter: FadeClip;
   lessonsEnter: FadeClip;
   cursorMove: FadeClip;
-  comment: PopClip;
+  comment: FadeClip;
   giftScreen: FadeClip;
   sweep: FadeClip;
+  /** The genie card grows to fill the frame. */
+  giftZoom: FadeClip;
+  /** Its picture dissolves into the icon background. */
+  iconScreen: FadeClip;
+  icons: PopClip[];
+  /** Cuts in over the icons. */
   jetpacksScreen: FadeClip;
   /** Rolls the Jetpacks wordmark into General Learning and lifts onto the cover. */
   outro: FadeClip;
@@ -40,35 +44,32 @@ const MOVE: Ease = [0.77, 0, 0.175, 1];
 /** Soft at both ends, without the near-standstill start of MOVE. */
 const GLIDE: Ease = [0.45, 0, 0.25, 1];
 
-/** Winds up, then commits: for the camera diving into something. */
-const DIVE: Ease = [0.6, 0, 0.3, 1];
-
 /** The outro eases each of its parts itself. */
 const LINEAR: Ease = [0, 0, 1, 1];
 
 const cut = (at: number): FadeClip => ({ at, duration: 0.05, ease: ENTER });
 
 export const GENERAL_LEARNING_TIMING: GeneralLearningTiming = {
-  // A beat on the cover after hovering, then straight into the icons.
-  iconScreen: cut(0.5),
-  icons: [0, 1, 2, 3].map((index) => ({ at: 0.7 + index * 0.07, duration: 0.5, bounce: 0.35 })),
-  // The blue icon opens up into the OnePrep screen.
-  onboardingScreen: { at: 1.85, duration: 0.55, ease: GLIDE },
-  phoneEnter: { at: 2.1, duration: 0.55, ease: ENTER },
-  phoneExit: { at: 3.1, duration: 0.55, ease: MOVE },
-  masterclassScreen: cut(3.1),
-  cardMorph: { at: 3.1, duration: 0.6, ease: MOVE },
-  titleEnter: { at: 3.45, duration: 0.45, ease: ENTER },
-  lessonsEnter: { at: 3.6, duration: 0.5, ease: ENTER },
-  cursorMove: { at: 3.85, duration: 0.6, ease: ENTER },
-  comment: { at: 4.4, duration: 0.3, bounce: 0.35 },
+  // A beat on the cover after hovering, then straight into OnePrep.
+  onboardingScreen: cut(0.5),
+  phoneEnter: { at: 0.5, duration: 0.5, ease: ENTER },
+  phoneExit: { at: 1.35, duration: 0.5, ease: MOVE },
+  masterclassScreen: cut(1.35),
+  cardMorph: { at: 1.35, duration: 0.55, ease: MOVE },
+  titleEnter: { at: 1.65, duration: 0.4, ease: ENTER },
+  lessonsEnter: { at: 1.78, duration: 0.45, ease: ENTER },
+  cursorMove: { at: 1.9, duration: 0.85, ease: ENTER },
+  // Types while the cursor is still on its way.
+  comment: { at: 2, duration: 0.55, ease: LINEAR },
   // The video card morphs into the first gift card; the sweep picks up as it lands, easing in gently.
-  giftScreen: { at: 5.9, duration: 0.55, ease: MOVE },
-  sweep: { at: 6.3, duration: 0.95, ease: GLIDE },
-  // Zooms into the genie's eye; Jetpacks appears out of the dark.
-  jetpacksScreen: { at: 7.55, duration: 0.95, ease: DIVE },
-  outro: { at: 9.6, duration: 1.5, ease: LINEAR },
-  coverRest: { at: 11.1, duration: 0.8 },
+  giftScreen: { at: 3.15, duration: 0.5, ease: MOVE },
+  sweep: { at: 3.5, duration: 0.85, ease: GLIDE },
+  giftZoom: { at: 4.55, duration: 0.55, ease: MOVE },
+  iconScreen: { at: 4.55, duration: 0.4, ease: MOVE },
+  icons: [0, 1, 2, 3].map((index) => ({ at: 4.85 + index * 0.06, duration: 0.45, bounce: 0.35 })),
+  jetpacksScreen: cut(5.95),
+  outro: { at: 7.3, duration: 1.3, ease: LINEAR },
+  coverRest: { at: 8.6, duration: 0.7 },
 };
 
 /** Eased 0 → 1 progress through a clip. */
