@@ -99,6 +99,12 @@
   /* Extension demo — always-white flash between login states */
   --color-prettify-minerva-flash: #ffffff;
 
+  /* Home highlighted projects: hover surface tints */
+  --color-highlight-general-learning: #c4f2fd;
+  --color-highlight-cbc: #fcead3;
+  --color-highlight-prettify-minerva: #fbd9de;
+  --color-highlight-mcss: #fddccd;
+
   /* Work showcase: MathsGenie animation card */
   --color-mathsgenie-showcase-bg: #ffffff;
   --color-coursework-grader-showcase-bg: #261A3B;
@@ -231,6 +237,11 @@
  * Brand, intro accent, and surface-dark-* card tokens stay fixed unless listed here.
  */
 .dark {
+  --color-highlight-general-learning: #073845;
+  --color-highlight-cbc: #38281a;
+  --color-highlight-prettify-minerva: #3d151d;
+  --color-highlight-mcss: #3d1f14;
+
   color-scheme: dark;
 
   --color-background: #18181b;

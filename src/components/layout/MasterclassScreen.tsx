@@ -1,0 +1,95 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import { motion, useTransform, type MotionValue } from 'motion/react';
+import '@/src/components/ui/OnePrepOnboardingPreview.module.css';
+import { fadeAt, popAt, type FadeClip, type PopClip } from '@/src/components/layout/previewTiming';
+
+const COMMENT = 'it has to be infinite!';
+const TYPE_S = 0.3;
+/** [left, top, width, height] in % of the stage, and corner radius in cqw. */
+const CHAT_CARD = [34.47, 38.04, 31.07, 55.6, 2.2];
+const VIDEO_CARD = [40, 10, 55, 64.32, 4.9];
+const IMAGES = '/images/optimized/home/highlight-masterclass';
+
+type MasterclassScreenProps = {
+  time: MotionValue<number>;
+  morph: FadeClip;
+  title: FadeClip;
+  lessons: FadeClip;
+  cursor: FadeClip;
+  comment: PopClip;
+};
+
+/**
+ * OnePrep's App Store frame, rearranged for 16:9. The tutor's chat card lifts off the phone and grows into
+ * the video card, then the title and lessons slide in, a cursor glides over and its comment types itself.
+ * It has no background: the OnePrep screen underneath is the same blue.
+ */
+export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morph, title, lessons, cursor, comment }) => {
+  const grown = useTransform(time, (t) => fadeAt(t, morph));
+  const at = (i: number) => (p: number) => CHAT_CARD[i] + (VIDEO_CARD[i] - CHAT_CARD[i]) * p;
+  const left = useTransform(grown, (p) => `${at(0)(p)}%`);
+  const top = useTransform(grown, (p) => `${at(1)(p)}%`);
+  const width = useTransform(grown, (p) => `${at(2)(p)}%`);
+  const height = useTransform(grown, (p) => `${at(3)(p)}%`);
+  const radius = useTransform(grown, (p) => `${at(4)(p)}cqw`);
+  /** The card turns solid over the chat before it has moved far, then the video shows through. */
+  const cardOpacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - morph.at) / 0.1)));
+  const videoOpacity = useTransform(grown, (p) => Math.min(1, Math.max(0, (p - 0.1) / 0.6)));
+  const ringOpacity = useTransform(grown, (p) => Math.max(0, (p - 0.8) / 0.2));
+
+  const titleX = useTransform(time, (t) => `${(fadeAt(t, title) - 1) * 40}%`);
+  const titleOpacity = useTransform(time, (t) => fadeAt(t, title));
+  const lessonsY = useTransform(time, (t) => `${(1 - fadeAt(t, lessons)) * 60}%`);
+  const lessonsOpacity = useTransform(time, (t) => fadeAt(t, lessons));
+
+  const cursorX = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 150}%`);
+  const cursorY = useTransform(time, (t) => `${(1 - fadeAt(t, cursor)) * 130}%`);
+  const cursorOpacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - cursor.at) / 0.15)));
+  const bubble = useTransform(time, (t) => 0.4 + 0.6 * popAt(t, comment));
+  const bubbleOpacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - comment.at) / 0.08)));
+  const typed = useTransform(time, (t) =>
+    COMMENT.slice(0, Math.round(Math.min(1, Math.max(0, (t - comment.at - 0.05) / TYPE_S)) * COMMENT.length)),
+  );
+  const untyped = useTransform(typed, (text) => COMMENT.slice(text.length));
+
+  return (
+    <div className="absolute inset-0 overflow-hidden [container-type:size]">
+      <motion.div className="absolute left-[3.13%] top-[27.6%] aspect-[1532/720] w-[35%]" style={{ x: titleX, opacity: titleOpacity }}>
+        <Image src={`${IMAGES}-title.webp`} alt="" fill sizes="240px" />
+      </motion.div>
+      <motion.div className="absolute left-[42.1%] top-[75.6%] aspect-[1452/766] w-[50.8%]" style={{ y: lessonsY, opacity: lessonsOpacity }}>
+        <Image src={`${IMAGES}-lessons.webp`} alt="" fill sizes="340px" />
+      </motion.div>
+      {/* The darker ring around the video. */}
+      <motion.div
+        className="absolute left-[39.31%] top-[8.78%] h-[66.78%] w-[56.38%] rounded-[5.6cqw] bg-black/10 shadow-xl"
+        style={{ opacity: ringOpacity }}
+      />
+      <motion.div
+        className="absolute overflow-hidden bg-white"
+        style={{ left, top, width, height, borderRadius: radius, opacity: cardOpacity }}
+      >
+        <motion.div className="absolute inset-0" style={{ opacity: videoOpacity }}>
+          <Image src={`${IMAGES}-card.webp`} alt="" fill sizes="360px" className="object-cover" />
+        </motion.div>
+      </motion.div>
+      <motion.div
+        className="absolute left-[57.56%] top-[15.48%] flex h-[13.07%] w-[34.36%] origin-bottom-left items-center justify-center whitespace-pre rounded-[2.1cqw] bg-[#11bad0] font-['OnePrep_DM_Sans'] text-[3.78cqw] font-medium leading-none tracking-[-0.04em] text-white"
+        style={{ scale: bubble, opacity: bubbleOpacity }}
+      >
+        <motion.span>{typed}</motion.span>
+        {/* Holds the space so the text does not shift while typing. */}
+        <motion.span className="opacity-0">{untyped}</motion.span>
+      </motion.div>
+      <motion.div
+        className="absolute left-[52.74%] top-[27.43%] aspect-[135.479/134.935] w-[9.48%]"
+        style={{ x: cursorX, y: cursorY, opacity: cursorOpacity }}
+      >
+        <Image src="/images/optimized/home/highlight-masterclass-cursor.svg" alt="" fill sizes="60px" />
+      </motion.div>
+    </div>
+  );
+};

@@ -47,7 +47,7 @@ function getScaledLogomarkPlacement() {
   };
 }
 
-function JetpacksFlyingMark() {
+function JetpacksFlyingMark({ playing }: { playing: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const inView = useInView(containerRef);
@@ -90,7 +90,7 @@ function JetpacksFlyingMark() {
     if (!rive) return;
 
     const syncPlayback = () => {
-      if (prefersReducedMotion || !inView || document.hidden) {
+      if (!playing || prefersReducedMotion || !inView || document.hidden) {
         rive.pause();
         return;
       }
@@ -103,7 +103,7 @@ function JetpacksFlyingMark() {
       document.removeEventListener('visibilitychange', syncPlayback);
       rive.pause();
     };
-  }, [rive, prefersReducedMotion, inView]);
+  }, [rive, playing, prefersReducedMotion, inView]);
 
   return (
     <div ref={containerRef} className="h-full w-full">
@@ -112,7 +112,7 @@ function JetpacksFlyingMark() {
   );
 }
 
-export function JetpacksShowcaseLockup() {
+export function JetpacksShowcaseLockup({ playing = true }: { playing?: boolean }) {
   const logomarkPlacement = getScaledLogomarkPlacement();
 
   return (
@@ -125,7 +125,7 @@ export function JetpacksShowcaseLockup() {
           className="absolute overflow-visible"
           style={logomarkPlacement}
         >
-          <JetpacksFlyingMark />
+          <JetpacksFlyingMark playing={playing} />
         </div>
         <Image
           src={WORDMARK_SRC}

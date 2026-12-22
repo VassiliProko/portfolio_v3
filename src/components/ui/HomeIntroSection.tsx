@@ -3,7 +3,7 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { BlurTextSegment } from '@/src/components/ui/BlurText';
-import { HOME_INTRO_HEADLINE_SEGMENTS, HOME_INTRO_DESCRIPTION_SEGMENTS } from '@/src/components/ui/HomeIntroHeadlineWords';
+import { HOME_INTRO_HEADLINE_SEGMENTS } from '@/src/components/ui/HomeIntroHeadlineWords';
 import { useHomeEnterAnimation } from '@/src/contexts/HomeEnterAnimationContext';
 
 import { PAGE_INTRO_CLASS, PAGE_INTRO_LABEL_CLASS, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
@@ -35,10 +35,7 @@ const IntroSubtitleLink: React.FC<{
   </a>
 );
 
-const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[]; children?: React.ReactNode }> = ({
-  segments,
-  children,
-}) => (
+const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[] }> = ({ segments }) => (
   <p className={INTRO_TEXT_CLASS}>
     {segments.map((segment, index) => {
       const skipLeadingSpace = 'skipLeadingSpace' in segment && segment.skipLeadingSpace;
@@ -53,7 +50,6 @@ const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[]; chil
         </React.Fragment>
       );
     })}
-    {children}
   </p>
 );
 
@@ -113,10 +109,9 @@ export const HomeIntroSection: React.FC<HomeIntroSectionProps> = ({
         <p className={PAGE_INTRO_LABEL_CLASS}>Designer</p>
         <StaticIntroHeadline segments={HOME_INTRO_HEADLINE_SEGMENTS} />
       </div>
-      <StaticIntroHeadline segments={HOME_INTRO_DESCRIPTION_SEGMENTS}>
-        {' '}
+      <p className={INTRO_TEXT_CLASS}>
         <IntroSubtitle />
-      </StaticIntroHeadline>
+      </p>
     </motion.div>
   );
 };

@@ -1,0 +1,136 @@
+'use client';
+
+import React from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { getPopdownRevealProps } from '@/src/components/ui/PopdownReveal';
+import { useReducedMotion } from 'motion/react';
+import { cn } from '@/src/utils/cn';
+import { GeneralLearningPreview } from '@/src/components/layout/GeneralLearningPreview';
+
+type HighlightedProject = {
+  title: string;
+  description: string;
+  href: string;
+  /** CSS colour of the surface that grows behind the card on hover. */
+  tint: string;
+  /** Still card art (16:9). */
+  image: string;
+  /** Plays over the cover while the card is hovered or keyboard-focused. */
+  Preview?: React.FC<{ active: boolean }>;
+};
+
+export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
+  {
+    title: 'General Learning (YC F24)',
+    description: 'Crafting edtech experiences for 1,500,000+ learners',
+    href: 'https://www.generallearning.com/',
+    tint: 'var(--color-highlight-general-learning)',
+    image: '/images/optimized/home/highlight-general-learning-v3.webp',
+    Preview: GeneralLearningPreview,
+  },
+  {
+    title: 'Claude Builder Club',
+    description: 'Building McGill University’s premier AI hackathon',
+    href: 'https://www.claudebuildersmcgill.ca/hackathon',
+    tint: 'var(--color-highlight-cbc)',
+    image: '/images/optimized/home/highlight-cbc-hacks.webp',
+  },
+  {
+    title: 'Prettify Minerva',
+    description: 'Shipping a browser extension improving McGill’s central information portal・200+ WAU',
+    href: '/prettify-minerva',
+    tint: 'var(--color-highlight-prettify-minerva)',
+    image: '/images/optimized/home/highlight-prettify-minerva-v2.webp',
+  },
+  {
+    title: 'McGill Chinese Students’ Society',
+    description: 'Website and graphics for McGill’s Chinese student community',
+    href: 'https://mcss.ca/',
+    tint: 'var(--color-highlight-mcss)',
+    image: '/images/optimized/home/highlight-mcss.webp',
+  },
+];
+
+const ProjectCard: React.FC<{ project: HighlightedProject; priority: boolean }> = ({
+  project,
+  priority,
+}) => {
+  const { title, description, href, tint, image, Preview } = project;
+  const external = href.startsWith('http');
+
+  const [previewing, setPreviewing] = React.useState(false);
+  const previewHandlers = Preview
+    ? {
+        // Touch taps should follow the link straight away, not start a preview.
+        onPointerEnter: (event: React.PointerEvent) => {
+          if (event.pointerType !== 'touch') setPreviewing(true);
+        },
+        onPointerLeave: () => setPreviewing(false),
+        onFocus: (event: React.FocusEvent) => {
+          if (event.target.matches(':focus-visible')) setPreviewing(true);
+        },
+        onBlur: () => setPreviewing(false),
+      }
+    : {};
+
+  const content = (
+    <>
+      {/* Tinted surface that grows out around the whole card on hover. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -inset-3 -z-10 scale-95 rounded-2xl opacity-0 transition duration-hover ease-soft group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:scale-100 motion-reduce:transition-none"
+        style={{ backgroundColor: tint }}
+      />
+      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-surface-2">
+        <Image
+          src={image}
+          alt=""
+          fill
+          priority={priority}
+          sizes="(max-width: 559px) 100vw, (max-width: 1279px) 50vw, 632px"
+          className="pointer-events-none select-none object-cover"
+        />
+        {Preview && <Preview active={previewing} />}
+      </div>
+      <div className="flex flex-col gap-1">
+        <h3 className="type-paragraph text-[color:color-mix(in_srgb,var(--color-text)_90%,transparent)]">{title}</h3>
+        <p className="text-sm font-medium text-[color:color-mix(in_srgb,var(--color-text)_60%,transparent)]">{description}</p>
+      </div>
+    </>
+  );
+
+  const className =
+    'group relative isolate flex w-full flex-col gap-3 rounded-lg focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline';
+
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...previewHandlers}>
+      {content}
+    </a>
+  ) : (
+    <Link href={href} className={className} {...previewHandlers}>
+      {content}
+    </Link>
+  );
+};
+
+export const HighlightedProjectsSection: React.FC<{ visible?: boolean }> = ({ visible = false }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const revealProps = getPopdownRevealProps(visible, 0, prefersReducedMotion);
+
+  return (
+    <section className="w-full pt-2 pb-12 md:pt-4 md:pb-20" aria-labelledby="selected-work-heading">
+      <h2 id="selected-work-heading" className="sr-only">Selected work</h2>
+      <ul
+        className={cn('grid grid-cols-1 gap-x-6 gap-y-8 min-[560px]:grid-cols-2', revealProps.className)}
+        style={revealProps.style}
+      >
+        {HIGHLIGHTED_PROJECTS.map((project, index) => (
+          <li key={project.title}>
+            <ProjectCard project={project} priority={index < 2} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
