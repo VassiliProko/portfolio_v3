@@ -1,18 +1,12 @@
-/**
- * Content column below the hero: two editorial measures (~40ch ≈ 65 chars in Satoshi)
- * + column gap + gutter. `min(100%, …)` stays flush on small viewports and caps on
- * desktop — a clamp max of 100% previously always won because 2×65ch exceeded the parent.
- * Gap calc must match CASE_STUDY_OVERVIEW_COLUMNS_CLASS.
- */
-export const CASE_STUDY_CONTENT_CLASS =
-  'mx-auto w-full max-w-[min(100%,calc(2*40ch+var(--spacing-about-role-icon)+var(--spacing-2xs)))]';
+/** Content column below the hero: the same width as the hero itself. */
+export const CASE_STUDY_CONTENT_CLASS = 'w-full';
 
 /**
- * Editorial overview: one flowing `<p>`, two CSS columns on md+
- * (gap = Figma gutter + small left-column margin).
+ * Editorial overview: one flowing `<p>`, two CSS columns on md+.
+ * The meta grid and link row under it use the same 4rem gap, so their second half starts
+ * on the same line as the second text column.
  */
-export const CASE_STUDY_OVERVIEW_COLUMNS_CLASS =
-  'md:columns-2 md:[column-gap:calc(var(--spacing-about-role-icon)+var(--spacing-2xs))]';
+export const CASE_STUDY_OVERVIEW_COLUMNS_CLASS = 'md:columns-2 md:[column-gap:4rem]';
 
 /** Caption rhythm — compact for 1–2 lines; section for labels or editorial blocks. */
 export type CaseStudyCaptionLayout = 'compact' | 'section';

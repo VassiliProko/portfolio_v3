@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from '@phosphor-icons/react';
@@ -11,6 +11,10 @@ import {
 } from '@/src/utils/analytics';
 import { cn } from '@/src/utils/cn';
 import { BackgroundSafeVideo } from '@/src/components/ui/BackgroundSafeVideo';
+import {
+  CaseStudyOverviewNav,
+  type CaseStudyOverviewItem,
+} from '@/src/components/ui/CaseStudyOverviewNav';
 import {
   POPDOWN_REVEAL_STAGGER_MS,
   PopdownReveal,
@@ -65,7 +69,10 @@ export interface CaseStudyLayoutProps {
   githubUrl?: string;
   /** Custom label for GitHub link (default: "Github") */
   githubLabel?: string;
-  /** Rest of the case study (images, sections, etc.) */
+  /**
+   * Rest of the case study (images, sections, etc.). Put `<span data-overview="Problem" />` before a
+   * block to list it in the side overview under that name.
+   */
   children?: React.ReactNode;
   className?: string;
 }
@@ -112,6 +119,30 @@ function findSectionLabel(node: React.ReactNode, depth = 0): string | null {
 function sectionIdFromChild(child: React.ReactNode, index: number): string {
   const label = findSectionLabel(child);
   return label ? sectionIdFromLabel(label) : `section-${index + 1}`;
+}
+
+/** Splits the overview markers out of the children, keeping which block each one sits in front of. */
+function readOverviewMarkers(children: React.ReactNode) {
+  const blocks: { node: React.ReactNode; id?: string }[] = [];
+  const items: CaseStudyOverviewItem[] = [{ id: 'intro', label: 'Intro' }];
+  let pendingId: string | undefined;
+
+  for (const child of React.Children.toArray(children)) {
+    const label = React.isValidElement(child)
+      ? (child.props as { 'data-overview'?: unknown })['data-overview']
+      : undefined;
+
+    if (typeof label === 'string') {
+      pendingId = sectionIdFromLabel(label);
+      items.push({ id: pendingId, label });
+      continue;
+    }
+
+    blocks.push({ node: child, id: pendingId });
+    pendingId = undefined;
+  }
+
+  return { blocks, items };
 }
 
 function CaseStudySectionReached({
@@ -249,6 +280,9 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
   const hasDefaultHero = Boolean(heroVideoSrc || heroVideoEmbedUrl || heroImageSrc);
   const hasHero = Boolean(hero ?? hasDefaultHero);
   const hasLinks = Boolean(websiteUrl ?? githubUrl);
+  const { blocks, items } = useMemo(() => readOverviewMarkers(children), [children]);
+  // A list with nothing but "Intro" in it has nowhere to take anyone.
+  const hasOverviewNav = items.length > 1;
 
   const metaEntries = hasMeta
     ? ([
@@ -262,7 +296,8 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
 
   return (
     <article
-      className={cn('min-h-screen bg-background', className)}
+      id="intro"
+      className={cn('min-h-screen scroll-mt-20 bg-background', className)}
       aria-label={`Case study: ${title}`}
     >
       <h1 className="sr-only">{title} case study</h1>
@@ -287,7 +322,8 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
         </div>
       ) : null}
 
-      <div className={cn(CASE_STUDY_CONTENT_CLASS, 'flex flex-col gap-showcase-illustration pt-lg pb-2xl')}>
+      <div className={cn(CASE_STUDY_CONTENT_CLASS, 'relative flex flex-col gap-showcase-illustration pt-lg pb-2xl')}>
+        {hasOverviewNav && <CaseStudyOverviewNav items={items} />}
         <ScrollRevealGroup>
           {(revealed) => (
             <CaseStudySectionReached project={project} section="overview">
@@ -307,7 +343,7 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
               </PopdownReveal>
 
               {metaEntries.length > 0 && (
-                <div className="grid grid-cols-2 gap-x-showcase-illustration gap-y-md md:grid-cols-4">
+                <div className="grid grid-cols-2 gap-x-showcase-illustration gap-y-md md:grid-cols-4 md:gap-x-16">
                   {metaEntries.map((entry, index) => (
                     <PopdownReveal
                       key={entry.label}
@@ -326,7 +362,7 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
                   reveal={revealed}
                   delayMs={POPDOWN_REVEAL_STAGGER_MS * (metaEntries.length + 1)}
                 >
-                  <div className="grid grid-cols-1 gap-about-role-icon sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-about-role-icon sm:grid-cols-2 md:gap-x-16">
                     {websiteUrl && (
                       <a
                         href={websiteUrl}
@@ -360,17 +396,19 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
           )}
         </ScrollRevealGroup>
 
-        {children ? (
+        {blocks.length ? (
           <div className="flex flex-col gap-4 md:gap-8">
-            {React.Children.toArray(children).map((child, index) => (
-              <ScrollPopdownReveal key={index} delayMs={0}>
-                <CaseStudySectionReached
-                  project={project}
-                  section={sectionIdFromChild(child, index)}
-                >
-                  {child}
-                </CaseStudySectionReached>
-              </ScrollPopdownReveal>
+            {blocks.map(({ node, id }, index) => (
+              <div key={index} id={id} className="scroll-mt-20">
+                <ScrollPopdownReveal delayMs={0}>
+                  <CaseStudySectionReached
+                    project={project}
+                    section={sectionIdFromChild(node, index)}
+                  >
+                    {node}
+                  </CaseStudySectionReached>
+                </ScrollPopdownReveal>
+              </div>
             ))}
           </div>
         ) : null}

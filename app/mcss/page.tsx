@@ -90,9 +90,11 @@ export default function MCSSCaseStudyPage() {
         githubUrl="https://github.com/Dev-MCSS/websitev2"
         githubLabel="Github"
       >
+        <span data-overview="Website" />
         {SITE_SCREENS.map((screen) => (
           <FramedScreen key={screen.src} {...screen} />
         ))}
+        <span data-overview="Posters" />
         <PosterCarousel posters={POSTERS} />
       </CaseStudyLayout>
     </>

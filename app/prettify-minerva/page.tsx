@@ -63,13 +63,17 @@ export default function PrettifyMinervaCaseStudyPage() {
         githubUrl="https://github.com/VassiliProko/prettify_minerva"
         githubLabel="Github"
       >
+      <span data-overview="Before and after" />
       <CompareImage
         beforeSrc="/images/optimized/prettify-minerva/prettify-minerva-before.jpg"
         afterSrc="/images/optimized/prettify-minerva/prettify-minerva-after.jpg"
         beforeAlt="Minerva before Prettify extension"
         afterAlt="Minerva after Prettify extension"
+        imageWidth={2184}
+        imageHeight={1210}
       />
       <PrettifyMinervaLogoLockup />
+      <span data-overview="Problem" />
       <CaseStudyImage
         src="/images/optimized/prettify-minerva/minerva-wayback-machine.png"
         alt="Archived Minerva login page via the Wayback Machine"
@@ -91,6 +95,7 @@ export default function PrettifyMinervaCaseStudyPage() {
           </>
         }
       />
+      <span data-overview="Community response" />
       <CaseStudyImage
         src="/images/optimized/prettify-minerva/prettify-minerva-initial.webp"
         alt="Initial Minerva redesign concept with sidebar navigation"
@@ -110,6 +115,7 @@ export default function PrettifyMinervaCaseStudyPage() {
         quote="“Could this be developed into a Chrome extension? This is a million times better than the current interface.”"
         subtitle="A highly upvoted comment suggesting a potential browser extension solution sparked further exploration and curiosity..."
       />
+      <span data-overview="Solution" />
       <CaseStudyImage
         src="/images/optimized/prettify-minerva/prettify-minerva-vscode.jpg"
         alt="VSCode Extension"
@@ -134,6 +140,7 @@ export default function PrettifyMinervaCaseStudyPage() {
         width={1620}
         height={1140}
       />
+      <span data-overview="Results" />
       <figure
         className={`flex w-full flex-col ${caseStudyCaptionFigureGapClass('section')}`}
       >

@@ -79,6 +79,7 @@ export default function JetpacksCaseStudyPage() {
         websiteUrl="https://jetpacks.com"
         websiteLabel="Jetpacks"
       >
+      <span data-overview="Approach" />
       <JetpacksLogoBoard
         captionLabel="The Approach"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
@@ -88,6 +89,7 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
+      <span data-overview="Brand family" />
       <JetpacksBrandFamilyBoard
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
@@ -96,6 +98,7 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
+      <span data-overview="Mascot" />
       <JetpacksLoadingAnimation
         captionLabel="The Chicken was Born"
         caption={
@@ -105,9 +108,11 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
+      <span data-overview="Characters" />
       <JetpacksSilhouetteBoard
       />
       <JetpacksCastBoard />
+      <span data-overview="In product" />
       <JetpacksWavingAnimation caption="heyyy" />
       <JetpacksHomeBoard />
       <JetpacksPlanBoard />
