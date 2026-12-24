@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
-import { CaseStudyImage } from '@/src/components/ui/CaseStudyImage';
 import { JsonLd } from '@/src/components/JsonLd';
+import { PosterCarousel } from '@/src/components/ui/PosterCarousel';
 
 const IMAGES = '/images/optimized/mcss';
 
@@ -41,6 +41,32 @@ const POSTERS = [
 
 const COVER = { width: 2880, height: 1620 };
 const SCREENSHOT = { width: 2400, height: 1500 };
+const COVER_SRC = '/images/optimized/home/highlight-mcss.webp';
+
+const SITE_SCREENS = [
+  { src: `${IMAGES}/site-events.webp`, alt: 'MCSS events page with a photo gallery filtered by year' },
+  { src: `${IMAGES}/site-sponsors.webp`, alt: 'MCSS sponsors page showing the membership card' },
+  { src: `${IMAGES}/site-join.webp`, alt: 'Video player styled as a camera, inviting students to join MCSS' },
+];
+
+/**
+ * A screenshot laid over the cover art, exactly where the cover's own page sits, so only the red pattern
+ * shows around it. The bottom of the screenshot runs off the frame, as it does on the cover.
+ */
+function FramedScreen({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-[8px]">
+      <Image src={COVER_SRC} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 1200px" />
+      <Image
+        src={src}
+        alt={alt}
+        {...SCREENSHOT}
+        className="absolute left-[4.08%] top-[7.04%] h-auto w-[91.92%] max-w-none rounded-t-[1.7%_2.7%]"
+        sizes="(max-width: 768px) 92vw, 1100px"
+      />
+    </div>
+  );
+}
 
 export default function MCSSCaseStudyPage() {
   return (
@@ -48,7 +74,7 @@ export default function MCSSCaseStudyPage() {
       <JsonLd data={mcssJsonLd} />
       <CaseStudyLayout
         title="McGill Chinese Students' Society"
-        heroImageSrc="/images/optimized/home/highlight-mcss.webp"
+        heroImageSrc={COVER_SRC}
         heroImageAlt="MCSS website homepage on a red patterned background"
         heroImageWidth={COVER.width}
         heroImageHeight={COVER.height}
@@ -64,35 +90,10 @@ export default function MCSSCaseStudyPage() {
         githubUrl="https://github.com/Dev-MCSS/websitev2"
         githubLabel="Github"
       >
-        <CaseStudyImage
-          src={`${IMAGES}/site-events.webp`}
-          alt="MCSS events page with a photo gallery filtered by year"
-          {...SCREENSHOT}
-        />
-        <CaseStudyImage
-          src={`${IMAGES}/site-sponsors.webp`}
-          alt="MCSS sponsors page showing the membership card"
-          {...SCREENSHOT}
-        />
-        <CaseStudyImage
-          src={`${IMAGES}/site-join.webp`}
-          alt="Video player styled as a camera, inviting students to join MCSS"
-          {...SCREENSHOT}
-        />
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:gap-4">
-          {POSTERS.map((poster) => (
-            <div key={poster.src} className="overflow-hidden rounded-[8px] bg-surface-2">
-              <Image
-                src={poster.src}
-                alt={poster.alt}
-                width={1600}
-                height={2000}
-                className="block h-auto w-full"
-                sizes="(max-width: 640px) 100vw, 33vw"
-              />
-            </div>
-          ))}
-        </div>
+        {SITE_SCREENS.map((screen) => (
+          <FramedScreen key={screen.src} {...screen} />
+        ))}
+        <PosterCarousel posters={POSTERS} />
       </CaseStudyLayout>
     </>
   );

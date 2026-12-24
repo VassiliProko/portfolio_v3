@@ -33,7 +33,7 @@ export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
   {
     title: 'Claude Builder Club',
     description: 'Building McGill University’s premier AI hackathon',
-    href: 'https://www.claudebuildersmcgill.ca/hackathon',
+    href: '/claudebuilderclub',
     tint: 'var(--color-highlight-cbc)',
     image: '/images/optimized/home/highlight-cbc-hacks.webp',
   },
