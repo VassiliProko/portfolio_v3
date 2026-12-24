@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion, useInView, type MotionStyle } from 'motion/react';
 import { Alignment, Fit, Layout, useRive } from '@rive-app/react-canvas';
+import { cn } from '@/src/utils/cn';
 
 const RIVE_SRC = '/images/optimized/jetpacks/rive/jetpacks-loading-flying.riv';
 const WORDMARK_SRC = '/images/optimized/jetpacks/jetpacks-wordmark.svg';
@@ -116,12 +117,15 @@ export function JetpacksShowcaseLockup({
   playing = true,
   markStyle,
   renderWordmark,
+  className,
 }: {
   playing?: boolean;
   /** Extra motion for the mascot. */
   markStyle?: MotionStyle;
   /** Draws something else in the wordmark's box. */
   renderWordmark?: (style: CSSProperties) => ReactNode;
+  /** Overrides the lockup's size, for boards larger than a project card. */
+  className?: string;
 }) {
   const logomarkPlacement = getScaledLogomarkPlacement();
   const wordmarkBox: CSSProperties = {
@@ -134,7 +138,7 @@ export function JetpacksShowcaseLockup({
   return (
     <div className="flex h-full w-full items-center justify-center px-md py-sm" aria-hidden>
       <div
-        className="relative w-[88%] max-w-[360px]"
+        className={cn('relative w-[88%] max-w-[360px]', className)}
         style={{ aspectRatio: `${LOCKUP_WIDTH} / ${LOCKUP_HEIGHT}` }}
       >
         <motion.div

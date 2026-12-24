@@ -1,0 +1,73 @@
+/* The phone's screen area without its clipping, so things can hang out past the frame. */
+.overflowScreen {
+  container-type: inline-size;
+  position: absolute;
+  inset: 2.1% 4.1% 2.45%;
+}
+
+/* Same box as the slide inside the phone, so a slide leaving the frame carries on at the same height. */
+.peekSlide {
+  position: absolute;
+  top: 10cqw;
+  left: 0;
+  width: 100cqw;
+  height: 116.54cqw;
+  overflow: hidden;
+  border-radius: 6cqw;
+  background: #fff;
+}
+
+.notification {
+  position: absolute;
+  top: 32cqw;
+  left: -7cqw;
+  display: flex;
+  width: 114cqw;
+  align-items: center;
+  gap: 5cqw;
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: 7.5cqw;
+  background: #fff;
+  padding: 5.5cqw 5cqw;
+  color: #0a0a0a;
+  font-family: 'OnePrep Inter', sans-serif;
+  text-align: left;
+}
+
+.notificationIcon {
+  position: relative;
+  width: 16cqw;
+  height: 16cqw;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 4cqw;
+}
+
+.notificationHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.notificationHeader strong {
+  font-family: 'OnePrep DM Sans', sans-serif;
+  font-size: 6cqw;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.notificationHeader span {
+  color: #737373;
+  font-size: 4cqw;
+}
+
+.notificationBody {
+  margin: 1cqw 0 0;
+  color: #0a0a0a;
+  font-family: 'OnePrep Inter', sans-serif;
+  font-size: 4.3cqw;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
