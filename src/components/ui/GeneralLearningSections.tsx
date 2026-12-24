@@ -1,18 +1,18 @@
 import React from 'react';
 import Image from 'next/image';
-import { ArrowDown } from '@phosphor-icons/react/dist/ssr';
+import { ArrowDown, Link } from '@phosphor-icons/react/dist/ssr';
 import {
   DojoBadgeRankTile,
   DojoIconBanner,
   DojoIconSwapTile,
   DojoRiveTile,
 } from '@/src/components/ui/DojoShowcase';
-import { JetpacksBrandFamilyBoard } from '@/src/components/ui/JetpacksBrandFamilyBoard';
 import { JetpacksCastBoard, JetpacksHomeBoard } from '@/src/components/ui/JetpacksMascotSections';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
 import { JetpacksShowcaseLockup } from '@/src/components/ui/JetpacksShowcaseLockup';
 import { JetpacksSilhouetteBoard } from '@/src/components/ui/JetpacksSilhouetteBoard';
-import { CASE_STUDY_OVERVIEW_COLUMNS_CLASS } from '@/src/constants/caseStudy';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
+import { CaseStudyText } from '@/src/components/ui/CaseStudyText';
 import { cn } from '@/src/utils/cn';
 import styles from './GeneralLearningSections.module.css';
 
@@ -21,27 +21,20 @@ const ASSETS = '/images/optimized/generallearning';
 /** Tighter than the gap between case study blocks, so a project's visuals read as one set. */
 const MEDIA_GAP_CLASS = 'gap-2 md:gap-4';
 
-/** Name on the left, words on the right, on the same two columns as the overview. */
-function SplitHeading({
+/** Header with its paragraph directly underneath, starting at the left edge like the overview. */
+function SectionHeader({
   title,
   as: Tag = 'h2',
-  label,
   children,
 }: {
   title: string;
   as?: 'h2' | 'h3';
-  label?: string;
   children: React.ReactNode;
 }) {
   return (
-    <header className="grid grid-cols-1 gap-x-16 gap-y-xs md:grid-cols-2">
-      <div className="flex flex-col gap-2xs">
-        {label ? <span className="type-label text-text-subtle">{label}</span> : null}
-        <Tag className={cn('m-0 text-balance text-text', Tag === 'h2' ? 'type-title leading-tight' : 'type-subtitle')}>
-          {title}
-        </Tag>
-      </div>
-      <div className={cn('type-paragraph text-text [&_p]:m-0', label && 'md:pt-[1.75rem]')}>{children}</div>
+    <header className="flex flex-col gap-2xs">
+      <CaseStudyHeading title={title} as={Tag} />
+      <CaseStudyText>{children}</CaseStudyText>
     </header>
   );
 }
@@ -49,9 +42,9 @@ function SplitHeading({
 export function ProjectHeading({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="pb-2xs pt-2xl md:pt-4xl">
-      <SplitHeading title={title}>
+      <SectionHeader title={title}>
         <p>{children}</p>
-      </SplitHeading>
+      </SectionHeader>
     </div>
   );
 }
@@ -60,26 +53,54 @@ const PROJECTS = [
   {
     href: '#oneprep',
     name: 'OnePrep',
-    title: 'Bringing students back',
-    body: 'Onboarding, reminders and a weekly email.',
+    body: 'Onboarding, reminders and a weekly email to bring students back.',
     mark: `${ASSETS}/oneprep-app-icon.webp`,
     markClassName: '',
   },
   {
     href: '#jetpacks',
     name: 'Jetpacks',
-    title: 'A mascot with jetpacks',
-    body: 'Logo, characters and motion for a new brand.',
+    body: 'A mascot, from logo to characters and motion.',
     mark: '/images/optimized/jetpacks/jetpacks-logomark.svg',
     markClassName: 'bg-jetpacks-media p-1.5',
   },
   {
     href: '#revisiondojo',
     name: 'RevisionDojo',
-    title: 'Icons with one style',
-    body: 'Feature icons, badges and Rive animations.',
+    body: 'Icons, badges and Rive animations in one style.',
     mark: '/images/optimized/dojo-icons/icons/flashcards-light-tinted.svg',
     markClassName: '',
+  },
+];
+
+const BRANDS = [
+  {
+    name: 'RevisionDojo',
+    href: 'https://www.revisiondojo.com',
+    focus: 'International Baccalaureate (IB)',
+    mascot: `${ASSETS}/brands/revisiondojo-card.svg`,
+    tileClassName: styles.revisionDojo,
+  },
+  {
+    name: 'OnePrep',
+    href: 'https://oneprep.xyz',
+    focus: 'SAT, ACT and AP',
+    mascot: `${ASSETS}/brands/oneprep-card.svg`,
+    tileClassName: styles.onePrep,
+  },
+  {
+    name: 'MathsGenie',
+    href: 'https://mathsgenie.co.uk',
+    focus: 'GCSE and A‑level maths',
+    mascot: `${ASSETS}/brands/mathsgenie-card.svg`,
+    tileClassName: styles.mathsGenie,
+  },
+  {
+    name: 'Jetpacks',
+    href: 'https://jetpacks.com',
+    focus: 'AI study workspace',
+    mascot: `${ASSETS}/brands/jetpacks-card.svg`,
+    tileClassName: styles.jetpacks,
   },
 ];
 
@@ -87,16 +108,63 @@ const PROJECTS = [
 export function BrandContext({ title }: { title: string }) {
   return (
     <section aria-label={title} className={cn('flex flex-col', MEDIA_GAP_CLASS)}>
-      <JetpacksBrandFamilyBoard
-        captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
-        caption={
+      <div className="py-md md:py-lg">
+        <SectionHeader title={title}>
           <p>
-            General Learning runs a family of study brands: RevisionDojo for IB, OnePrep for the SAT, ACT and AP, and
-            MathsGenie. Jetpacks was the newest one. I moved between them, designing product screens for one and brand
-            work for another.
+            I was the sole full-time designer during the majority of my internship, so I had to juggle designing between
+            all of these brands at once. Each brand had its own mascot and target audience which I had to be mindful of, I
+            also helped design the mascot for Jetpacks, a new AI-powered study space.
           </p>
-        }
-      />
+        </SectionHeader>
+      </div>
+      <ul className={cn('m-0 grid list-none grid-cols-2 p-0 md:flex md:[container-type:inline-size]', MEDIA_GAP_CLASS)}>
+        {BRANDS.map((brand) => {
+          // A card with a website is one big link to it.
+          const Card = brand.href ? 'a' : 'div';
+          return (
+            // In a row the hovered card widens a little and the others give way. The grid stays still.
+            <li
+              key={brand.name}
+              className="min-w-0 transition-[flex-grow] duration-medium motion-reduce:transition-none md:flex-1 md:hover:flex-[1.12] md:has-[:focus-visible]:flex-[1.12]"
+            >
+              <Card
+                {...(brand.href && { href: brand.href, target: '_blank', rel: 'noreferrer' })}
+                className={cn(
+                  'group relative flex h-full flex-col overflow-hidden rounded-[8px] bg-surface-1',
+                  brand.href &&
+                    'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline',
+                )}
+              >
+                <div className={cn('h-24 md:h-28', styles.brandTile, brand.tileClassName)} />
+                {/* The mascot steps out of the banner, ringed in the card's own color like a profile picture. */}
+                <span className="relative -mt-12 ml-sm block size-20 md:-mt-14 md:ml-md md:size-24">
+                  <span
+                    aria-hidden
+                    className={cn('absolute -inset-[8.333%] bg-surface-1', styles.ring)}
+                    style={{ maskImage: `url(${brand.mascot.replace('-card.svg', '-ring.png')})` }}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size */}
+                  <img src={brand.mascot} alt="" width={96} height={96} className="relative block size-full object-contain" />
+                </span>
+                {/* In a row the text keeps the narrowest card's width, so it never rewraps and the height holds. */}
+                <div className="flex flex-col gap-3xs px-sm pb-lg pt-2xs md:w-[calc((100cqw-3rem)/4.12)] md:px-md">
+                  <h3 className="type-subtitle m-0 text-text">{brand.name}</h3>
+                  <p className="type-paragraph m-0 text-text">{brand.focus}</p>
+                </div>
+                {brand.href && (
+                  <>
+                    {/* The card's own slate, like the ring round the mascot. Shows on hover or keyboard focus. */}
+                    <span className="absolute right-4 top-4 flex text-surface-1 opacity-0 transition duration-medium group-hover:opacity-100 group-focus-visible:opacity-100">
+                      <Link size={20} aria-hidden />
+                    </span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </>
+                )}
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
       <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-3 md:gap-4">
         {PROJECTS.map((project) => (
           <li key={project.href}>
@@ -115,10 +183,9 @@ export function BrandContext({ title }: { title: string }) {
                   className="text-text-muted transition-transform duration-medium group-hover:translate-y-0.5 motion-reduce:transition-none"
                 />
               </span>
-              <span className="flex flex-col gap-3xs">
+              <span className="flex flex-col gap-2xs">
                 <span className="type-label text-text-subtle">{project.name}</span>
-                <span className="type-subtitle text-text">{project.title}</span>
-                <span className="type-paragraph text-text-muted">{project.body}</span>
+                <span className="type-paragraph text-text">{project.body}</span>
               </span>
             </a>
           </li>
@@ -182,20 +249,20 @@ function AnalyticsPile() {
 export function WeeklyEmail({ title }: { title: string }) {
   return (
     <section aria-label={title} className="flex flex-col gap-lg pt-xl md:pt-3xl">
-      <SplitHeading as="h3" label="3. Coming back" title={title}>
+      <SectionHeader as="h3" title="Analytics">
         <p>
           OnePrep already tracked a lot: accuracy, streaks, timing and weak topics. Sending all of it would have been
           another page to study.
         </p>
-      </SplitHeading>
+      </SectionHeader>
       <AnalyticsPile />
       <div className="pt-md">
-        <SplitHeading as="h3" title="Three stats, one chart, four study days">
+        <SectionHeader as="h3" title={title}>
           <p>
-            I cut it down to what a student could act on. The top half looked back at last week, and the bottom half
+            I cut it down to three stats, one chart and four study days. The top half looked back at last week, and the bottom half
             turned it into a plan for the next one.
           </p>
-        </SplitHeading>
+        </SectionHeader>
       </div>
       <figure className="m-0 flex flex-col gap-2xs">
         <div
@@ -260,8 +327,8 @@ export function DojoShowcase({ title }: { title: string }) {
 
 export function SideQuest({ title }: { title: string }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-lg pt-2xl md:pt-4xl">
-      <h2 className="type-title m-0 leading-tight text-text">{title}</h2>
+    <section aria-label={title} className="flex flex-col gap-md pt-2xl md:pt-4xl">
+      <CaseStudyHeading title={title} />
       <figure className="m-0 flex flex-col gap-md">
         {/* 16:9 beside 1:1, so both end up the same height. */}
         <div className={cn('grid grid-cols-1 sm:grid-cols-[16fr_9fr]', MEDIA_GAP_CLASS)}>
@@ -283,18 +350,20 @@ export function SideQuest({ title }: { title: string }) {
           />
         </div>
         <figcaption>
-          <p className="type-paragraph m-0 text-text md:w-[calc(50%-2rem)]">
-            I showed a design engineering demo at the{' '}
-            <a
-              href="https://www.linkedin.com/feed/update/urn:li:activity:7497843694407188499/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-sm text-inherit underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
-            >
-              RevisionDojo x Lovable design workshop
-            </a>
-            . [TODO: what you demoed, in one sentence] [TODO: how you built it, in one sentence]
-          </p>
+          <CaseStudyText>
+            <p>
+              I showed a design engineering demo at the{' '}
+              <a
+                href="https://www.linkedin.com/feed/update/urn:li:activity:7497843694407188499/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-sm text-inherit underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
+              >
+                RevisionDojo x Lovable design workshop
+              </a>
+              . [TODO: what you demoed, in one sentence] [TODO: how you built it, in one sentence]
+            </p>
+          </CaseStudyText>
         </figcaption>
       </figure>
     </section>
@@ -304,13 +373,13 @@ export function SideQuest({ title }: { title: string }) {
 export function Reflection({ title }: { title: string }) {
   return (
     <section aria-label={title} className="pt-2xl md:pt-4xl">
-      <SplitHeading title={title}>
+      <SectionHeader title={title}>
         <p>
           I learned that [TODO: your main lesson about designing for retention]. Moving between product screens and
           illustration taught me [TODO: what it taught you]. If I did the weekly email again, I would [TODO: what you
           would change]. Next, I want to [TODO: what you want to get better at].
         </p>
-      </SplitHeading>
+      </SectionHeader>
     </section>
   );
 }

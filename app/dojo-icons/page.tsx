@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { BackgroundSafeVideo } from '@/src/components/ui/BackgroundSafeVideo';
 import { CaseStudyImage } from '@/src/components/ui/CaseStudyImage';
 import { DojoBadgeGrid, DojoRankedBadgeGrid } from '@/src/components/ui/DojoBadgeGrid';
@@ -68,11 +69,10 @@ export default function DojoIconsCaseStudyPage() {
         </div>
       </figure>
 
-      <span data-overview="Icons" />
       <DojoIconVariantStrip />
       <DojoTintedIconGrid />
 
-      <span data-overview="Subject icons" />
+      <CaseStudyHeading title="Subject icons" />
       <CaseStudyImage
         src="/images/optimized/dojo-icons/dojo-compsci-icons.png"
         alt="RevisionDojo Computer Science icons preview"
@@ -81,9 +81,7 @@ export default function DojoIconsCaseStudyPage() {
         className="mb-lg md:mb-xl"
       />
 
-      <span data-overview="Coursework" />
       <DojoCourseworkRiveGrid />
-      <span data-overview="Badges" />
       <DojoBadgeGrid />
       <DojoRankedBadgeGrid />
       </CaseStudyLayout>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { JsonLd } from '@/src/components/JsonLd';
 import { PosterCarousel } from '@/src/components/ui/PosterCarousel';
 
@@ -90,11 +91,11 @@ export default function MCSSCaseStudyPage() {
         githubUrl="https://github.com/Dev-MCSS/websitev2"
         githubLabel="Github"
       >
-        <span data-overview="Website" />
+        <CaseStudyHeading title="Website" />
         {SITE_SCREENS.map((screen) => (
           <FramedScreen key={screen.src} {...screen} />
         ))}
-        <span data-overview="Posters" />
+        <CaseStudyHeading title="Posters" />
         <PosterCarousel posters={POSTERS} />
       </CaseStudyLayout>
     </>

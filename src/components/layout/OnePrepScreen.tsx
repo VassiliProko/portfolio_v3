@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import { FixedOnboardingFooter, SLIDES } from '@/src/components/ui/OnePrepOnboardingPreview';
 import styles from '@/src/components/ui/OnePrepOnboardingPreview.module.css';
+import { useStageSizes } from '@/src/components/layout/stageSize';
 import { fadeAt, type FadeClip } from '@/src/components/layout/previewTiming';
 import { cn } from '@/src/utils/cn';
 
@@ -17,6 +18,7 @@ export const OnePrepScreen: React.FC<{ time: MotionValue<number>; enter: FadeCli
   enter,
   exit,
 }) => {
+  const sizes = useStageSizes();
   const y = useTransform(time, (t) => `${(1 - fadeAt(t, enter)) * 70 + fadeAt(t, exit) * 72}%`);
 
   return (
@@ -29,7 +31,7 @@ export const OnePrepScreen: React.FC<{ time: MotionValue<number>; enter: FadeCli
           <div className={styles.slideViewport}>
             <div className={styles.dynamicIslandSafeArea} />
             <div className={styles.figmaSlide}>
-              <Image src={SLIDES[SLIDE].src} alt="" fill sizes="240px" />
+              <Image src={SLIDES[SLIDE].src} alt="" fill sizes={sizes(240)} />
             </div>
           </div>
           <div className={styles.carouselChrome}>
@@ -45,7 +47,7 @@ export const OnePrepScreen: React.FC<{ time: MotionValue<number>; enter: FadeCli
           </div>
           <FixedOnboardingFooter />
         </div>
-        <Image src="/images/optimized/Other/iphone_case.webp" alt="" fill sizes="260px" className={styles.phoneFrame} />
+        <Image src="/images/optimized/Other/iphone_case.webp" alt="" fill sizes={sizes(260)} className={styles.phoneFrame} />
       </motion.div>
     </div>
   );

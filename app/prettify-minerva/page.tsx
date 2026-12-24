@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import {
   CASE_STUDY_OVERVIEW_COLUMNS_CLASS,
   caseStudyCaptionFigureGapClass,
@@ -63,7 +64,7 @@ export default function PrettifyMinervaCaseStudyPage() {
         githubUrl="https://github.com/VassiliProko/prettify_minerva"
         githubLabel="Github"
       >
-      <span data-overview="Before and after" />
+      <CaseStudyHeading title="Before and after" />
       <CompareImage
         beforeSrc="/images/optimized/prettify-minerva/prettify-minerva-before.jpg"
         afterSrc="/images/optimized/prettify-minerva/prettify-minerva-after.jpg"
@@ -73,14 +74,13 @@ export default function PrettifyMinervaCaseStudyPage() {
         imageHeight={1210}
       />
       <PrettifyMinervaLogoLockup />
-      <span data-overview="Problem" />
       <CaseStudyImage
         src="/images/optimized/prettify-minerva/minerva-wayback-machine.png"
         alt="Archived Minerva login page via the Wayback Machine"
         width={2880}
         height={1314}
         mediaBar
-        captionLabel="The Problem"
+        captionLabel="Problem"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
           <>
@@ -95,13 +95,12 @@ export default function PrettifyMinervaCaseStudyPage() {
           </>
         }
       />
-      <span data-overview="Community response" />
       <CaseStudyImage
         src="/images/optimized/prettify-minerva/prettify-minerva-initial.webp"
         alt="Initial Minerva redesign concept with sidebar navigation"
         width={2320}
         height={1274}
-        captionLabel="Community Response"
+        captionLabel="Community response"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
           <p>
@@ -115,7 +114,6 @@ export default function PrettifyMinervaCaseStudyPage() {
         quote="“Could this be developed into a Chrome extension? This is a million times better than the current interface.”"
         subtitle="A highly upvoted comment suggesting a potential browser extension solution sparked further exploration and curiosity..."
       />
-      <span data-overview="Solution" />
       <CaseStudyImage
         src="/images/optimized/prettify-minerva/prettify-minerva-vscode.jpg"
         alt="VSCode Extension"
@@ -123,7 +121,7 @@ export default function PrettifyMinervaCaseStudyPage() {
         height={1207}
         mediaInset
         mediaBackground="var(--gradient-prettify-minerva-vscode)"
-        captionLabel="Browser Extension Solution"
+        captionLabel="Solution"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
           <p>
@@ -140,7 +138,6 @@ export default function PrettifyMinervaCaseStudyPage() {
         width={1620}
         height={1140}
       />
-      <span data-overview="Results" />
       <figure
         className={`flex w-full flex-col ${caseStudyCaptionFigureGapClass('section')}`}
       >

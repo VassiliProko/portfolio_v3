@@ -1,5 +1,7 @@
 'use client';
 
+import { sectionIdFromLabel } from '@/src/utils/section-id';
+
 import type { PostHog } from 'posthog-js';
 
 let posthogPromise: Promise<PostHog | null> | undefined;
@@ -55,12 +57,4 @@ export function projectSlugFromPathname(pathname: string): string {
   return segment ?? 'unknown';
 }
 
-export function sectionIdFromLabel(value: string): string {
-  const slug = value
-    .trim()
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return slug || 'section';
-}
+export { sectionIdFromLabel };

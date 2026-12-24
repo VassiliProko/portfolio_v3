@@ -20,13 +20,11 @@ const STILL = { duration: 0 };
 
 const STEPS = [
   {
-    label: '1. First open',
-    title: 'Show the product before asking for a sign up',
-    body: 'Each of the five screens showed one feature in use. Sign up stayed in the same place on all of them, so nobody had to swipe to the end.',
+    title: 'First open',
+    body: 'I showed the product before asking for a sign up. Each of the five screens had one feature in use, and sign up stayed in the same place on all of them, so nobody had to swipe to the end.',
   },
   {
-    label: '2. Asking for reminders',
-    title: 'Preview the notification, then ask',
+    title: 'Reminders',
     body: 'The prompt showed what a reminder would look like and gave a reason for it, so students knew what they were saying yes to.',
   },
 ];
@@ -246,7 +244,7 @@ export function OnePrepTouchpoints() {
       <div className="md:col-start-1 md:row-start-1">
         {STEPS.map((step, index) => (
           <div
-            key={step.label}
+            key={step.title}
             ref={index === 1 ? secondRef : undefined}
             className="flex min-h-[44svh] flex-col gap-2xs pt-md md:h-[min(calc(100svh-7rem),720px)] md:min-h-0 md:justify-center md:pt-0"
           >
@@ -256,8 +254,7 @@ export function OnePrepTouchpoints() {
                 moment !== index && 'md:opacity-30',
               )}
             >
-              <span className="type-label text-text-subtle">{step.label}</span>
-              <h3 className="type-subtitle m-0 text-balance text-text">{step.title}</h3>
+              <h3 className="type-label m-0 text-text-subtle">{step.title}</h3>
               <p className="type-paragraph m-0 text-text">{step.body}</p>
             </div>
           </div>

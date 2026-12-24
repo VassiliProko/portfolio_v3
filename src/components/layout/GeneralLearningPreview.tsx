@@ -23,6 +23,7 @@ import {
 import { GeneralLearningWordmarkIn, JetpacksWordmarkOut, markExitAt, revealAt } from '@/src/components/layout/loopBack';
 import { MasterclassScreen } from '@/src/components/layout/MasterclassScreen';
 import { OnePrepScreen } from '@/src/components/layout/OnePrepScreen';
+import { LargeStageContext, useStageSizes } from '@/src/components/layout/stageSize';
 import { usePreviewClock } from '@/src/components/layout/usePreviewClock';
 
 /** Icon row on the 1440×810 Figma frame, drawn a little larger than designed so it reads at card size. */
@@ -71,6 +72,7 @@ const Screen: React.FC<{ time: Time; clip: FadeClip; className?: string; style?:
 };
 
 const Icon: React.FC<{ time: Time; clip: PopClip; index: number }> = ({ time, clip, index }) => {
+  const sizes = useStageSizes();
   const scale = useTransform(time, (t) => ICON_FROM + (1 - ICON_FROM) * popAt(t, clip));
   const opacity = useTransform(time, (t) => Math.min(1, Math.max(0, (t - clip.at) / 0.15)));
 
@@ -85,7 +87,7 @@ const Icon: React.FC<{ time: Time; clip: PopClip; index: number }> = ({ time, cl
         opacity,
       }}
     >
-      <Image src={`/images/optimized/home/highlight-dojo-icon-${index + 1}.webp`} alt="" fill sizes="160px" />
+      <Image src={`/images/optimized/home/highlight-dojo-icon-${index + 1}.webp`} alt="" fill sizes={sizes(160)} />
     </motion.div>
   );
 };
@@ -97,6 +99,7 @@ const GiftCard: React.FC<{ time: Time; enter: FadeClip; clip: FadeClip; zoom: Fa
   zoom,
   slot,
 }) => {
+  const sizes = useStageSizes();
   // 0 while centred, ±1 one place to either side.
   const distance = (t: number) => slot - fadeAt(t, clip);
   /** 1 before the screen arrives, 0 once it has. */
@@ -135,7 +138,7 @@ const GiftCard: React.FC<{ time: Time; enter: FadeClip; clip: FadeClip; zoom: Fa
         src={GIFT_CARDS[(slot + GIFT_CARDS.length) % GIFT_CARDS.length]}
         alt=""
         fill
-        sizes="(max-width: 559px) 60vw, 380px"
+        sizes={sizes(380, '(max-width: 559px) 60vw, 380px')}
         className="object-cover"
       />
       <motion.div
@@ -147,7 +150,13 @@ const GiftCard: React.FC<{ time: Time; enter: FadeClip; clip: FadeClip; zoom: Fa
 };
 
 /** The Jetpacks mascot and wordmark. The Rive file loads on first hover and only runs while on screen. */
-const JetpacksScreen: React.FC<{ time: Time; clip: FadeClip; outro: FadeClip }> = ({ time, clip, outro }) => {
+const JetpacksScreen: React.FC<{ time: Time; clip: FadeClip; outro: FadeClip; playing: boolean }> = ({
+  time,
+  clip,
+  outro,
+  playing,
+}) => {
+  const large = React.useContext(LargeStageContext);
   const [started, setStarted] = React.useState(false);
   const [showing, setShowing] = React.useState(false);
   useMotionValueEvent(time, 'change', (t) => {
@@ -169,7 +178,9 @@ const JetpacksScreen: React.FC<{ time: Time; clip: FadeClip; outro: FadeClip }> 
       <div className="absolute inset-0">
         {started ? (
           <JetpacksShowcaseLockup
-            playing={showing}
+            playing={showing && playing}
+            // The same share of the frame as on a card, where the lockup stops at 360px.
+            className={large ? 'w-[57%] max-w-none' : undefined}
             markStyle={{ opacity: markOpacity, scale: markScale }}
             renderWordmark={(box) => (
               <JetpacksWordmarkOut time={time} clip={outro} className="pointer-events-none absolute" style={box} />
@@ -182,7 +193,13 @@ const JetpacksScreen: React.FC<{ time: Time; clip: FadeClip; outro: FadeClip }> 
 };
 
 /** The General Learning preview drawn at any point in time: two OnePrep screens, gift cards, tool icons, then Jetpacks. */
-export const GeneralLearningStage: React.FC<{ time: Time; timing: GeneralLearningTiming }> = ({ time, timing }) => {
+export const GeneralLearningStage: React.FC<{
+  time: Time;
+  timing: GeneralLearningTiming;
+  /** Set to false while the clock is paused, so the mascot stops too. */
+  playing?: boolean;
+}> = ({ time, timing, playing = true }) => {
+  const sizes = useStageSizes();
   const screens = useTransform(time, (t) => (t >= timing.outro.at ? 0 : 1));
   const onCover = useTransform(time, (t) => (t >= timing.outro.at + timing.outro.duration ? 0 : 1));
 
@@ -236,7 +253,7 @@ export const GeneralLearningStage: React.FC<{ time: Time; timing: GeneralLearnin
             src="/images/optimized/home/highlight-dojo-bg.webp"
             alt=""
             fill
-            sizes="(max-width: 559px) 100vw, (max-width: 1279px) 50vw, 632px"
+            sizes={sizes(632, '(max-width: 559px) 100vw, (max-width: 1279px) 50vw, 632px')}
             className="object-cover"
           />
           {timing.icons.map((clip, index) => (
@@ -245,7 +262,7 @@ export const GeneralLearningStage: React.FC<{ time: Time; timing: GeneralLearnin
         </motion.div>
       </motion.div>
       <motion.div className="absolute inset-0" style={{ opacity: onCover }}>
-        <JetpacksScreen time={time} clip={timing.jetpacksScreen} outro={timing.outro} />
+        <JetpacksScreen time={time} clip={timing.jetpacksScreen} outro={timing.outro} playing={playing} />
       </motion.div>
       <GeneralLearningWordmarkIn time={time} clip={timing.outro} />
     </div>

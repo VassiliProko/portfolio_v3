@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { CASE_STUDY_OVERVIEW_COLUMNS_CLASS } from '@/src/constants/caseStudy';
 import { JetpacksBrandFamilyBoard } from '@/src/components/ui/JetpacksBrandFamilyBoard';
 import { JetpacksLoadingAnimation } from '@/src/components/ui/JetpacksLoadingAnimation';
@@ -79,9 +80,8 @@ export default function JetpacksCaseStudyPage() {
         websiteUrl="https://jetpacks.com"
         websiteLabel="Jetpacks"
       >
-      <span data-overview="Approach" />
       <JetpacksLogoBoard
-        captionLabel="The Approach"
+        captionLabel="Approach"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
           <p>
@@ -89,7 +89,7 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
-      <span data-overview="Brand family" />
+      <CaseStudyHeading title="Brand family" />
       <JetpacksBrandFamilyBoard
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
@@ -98,9 +98,8 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
-      <span data-overview="Mascot" />
       <JetpacksLoadingAnimation
-        captionLabel="The Chicken was Born"
+        captionLabel="Mascot"
         caption={
           <p>
             Besides a strong visual hook tying in with the jetpacks feature, I wanted a mascot
@@ -108,11 +107,11 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
-      <span data-overview="Characters" />
+      <CaseStudyHeading title="Characters" />
       <JetpacksSilhouetteBoard
       />
       <JetpacksCastBoard />
-      <span data-overview="In product" />
+      <CaseStudyHeading title="In product" />
       <JetpacksWavingAnimation caption="heyyy" />
       <JetpacksHomeBoard />
       <JetpacksPlanBoard />

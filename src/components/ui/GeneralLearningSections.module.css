@@ -10,3 +10,59 @@
 @media (prefers-reduced-motion: reduce) {
   .floating { animation: none; }
 }
+
+/* A short landscape banner in the brand's color at the top of each card. */
+.brandTile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --tint: 30%;
+}
+
+:global(.dark) .brandTile { --tint: 20%; }
+
+.brandTile::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--scene) var(--view, center) / cover no-repeat;
+}
+
+/* A two-color wash in the brand's colors from corner to corner, which flattens the landscape's depth. */
+.brandTile::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--from) var(--tint), transparent), color-mix(in srgb, var(--to) var(--tint), transparent));
+}
+
+/* An outline that follows the mascot's shape, in the same color as the card under it. */
+.ring {
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.revisionDojo { --scene: url('/images/optimized/generallearning/brands/scene-revisiondojo.webp'); --from: #7c4fe0; --to: #f27ec6; }
+.onePrep { --scene: url('/images/optimized/generallearning/brands/scene-cover-islands.webp'); --view: center bottom; --from: #2fcfd6; --to: #4f7df0; }
+.mathsGenie { --scene: url('/images/optimized/generallearning/brands/scene-mathsgenie-crystals.webp'); --view: center bottom; --from: #3fd99a; --to: #2aa9dc; }
+/* Washed more lightly, so its sky stays blue. */
+.jetpacks { --from: #ff8a1f; --to: #f4607a; --tint: 14%; }
+
+/* The sky is in three layers, so the clouds and castle stay at their edges at any banner shape. */
+.jetpacks::before {
+  background:
+    url('/images/optimized/generallearning/brands/jetpacks-left.svg') left bottom / auto 100% no-repeat,
+    url('/images/optimized/generallearning/brands/jetpacks-castle.svg') right bottom / auto 100% no-repeat,
+    url('/images/optimized/generallearning/brands/jetpacks-sky.webp') center / cover no-repeat;
+}
+
+/* Busy landscapes, zoomed in from the ground up so their shapes aren't tiny next to the mascot. */
+.onePrep::before,
+.mathsGenie::before {
+  scale: 1.25;
+  transform-origin: bottom;
+}
+
+:global(.dark) .brandTile::before { filter: brightness(0.6); }

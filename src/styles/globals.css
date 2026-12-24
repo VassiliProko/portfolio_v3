@@ -238,9 +238,9 @@
  */
 .dark {
   --color-highlight-general-learning: #073845;
-  --color-highlight-cbc: #38281a;
-  --color-highlight-prettify-minerva: #3d151d;
-  --color-highlight-mcss: #3d1f14;
+  --color-highlight-cbc: #56360f;
+  --color-highlight-prettify-minerva: #641529;
+  --color-highlight-mcss: #66240e;
 
   color-scheme: dark;
 

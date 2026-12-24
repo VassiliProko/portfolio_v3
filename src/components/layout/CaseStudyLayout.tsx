@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from '@phosphor-icons/react';
@@ -11,6 +11,7 @@ import {
 } from '@/src/utils/analytics';
 import { cn } from '@/src/utils/cn';
 import { BackgroundSafeVideo } from '@/src/components/ui/BackgroundSafeVideo';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import {
   CaseStudyOverviewNav,
   type CaseStudyOverviewItem,
@@ -52,12 +53,14 @@ export interface CaseStudyLayoutProps {
   hero?: React.ReactNode;
   /** Overview paragraphs (editorial columns; stack on small viewports) */
   overview: React.ReactNode;
-  /** Optional meta: duration, role, tools, skills, team (displayed under overview) */
+  /** Optional meta: duration, role, tools, skills, time, location, team (displayed under overview) */
   meta?: {
     duration?: string;
     role?: string;
     tools?: string;
     skills?: string;
+    time?: string;
+    location?: string;
     /** Supports links / multi-line team credits */
     team?: React.ReactNode;
   };
@@ -69,10 +72,7 @@ export interface CaseStudyLayoutProps {
   githubUrl?: string;
   /** Custom label for GitHub link (default: "Github") */
   githubLabel?: string;
-  /**
-   * Rest of the case study (images, sections, etc.). Put `<span data-overview="Problem" />` before a
-   * block to list it in the side overview under that name.
-   */
+  /** Rest of the case study (images, sections, etc.). Its `h2`s make up the side overview. */
   children?: React.ReactNode;
   className?: string;
 }
@@ -119,30 +119,6 @@ function findSectionLabel(node: React.ReactNode, depth = 0): string | null {
 function sectionIdFromChild(child: React.ReactNode, index: number): string {
   const label = findSectionLabel(child);
   return label ? sectionIdFromLabel(label) : `section-${index + 1}`;
-}
-
-/** Splits the overview markers out of the children, keeping which block each one sits in front of. */
-function readOverviewMarkers(children: React.ReactNode) {
-  const blocks: { node: React.ReactNode; id?: string }[] = [];
-  const items: CaseStudyOverviewItem[] = [{ id: 'intro', label: 'Intro' }];
-  let pendingId: string | undefined;
-
-  for (const child of React.Children.toArray(children)) {
-    const label = React.isValidElement(child)
-      ? (child.props as { 'data-overview'?: unknown })['data-overview']
-      : undefined;
-
-    if (typeof label === 'string') {
-      pendingId = sectionIdFromLabel(label);
-      items.push({ id: pendingId, label });
-      continue;
-    }
-
-    blocks.push({ node: child, id: pendingId });
-    pendingId = undefined;
-  }
-
-  return { blocks, items };
 }
 
 function CaseStudySectionReached({
@@ -276,12 +252,22 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
     trackEvent('project_viewed', { project });
   }, [project]);
 
-  const hasMeta = meta && (meta.duration ?? meta.role ?? meta.tools ?? meta.skills ?? meta.team);
+  const hasMeta = meta && (meta.duration ?? meta.role ?? meta.tools ?? meta.skills ?? meta.time ?? meta.location ?? meta.team);
   const hasDefaultHero = Boolean(heroVideoSrc || heroVideoEmbedUrl || heroImageSrc);
   const hasHero = Boolean(hero ?? hasDefaultHero);
   const hasLinks = Boolean(websiteUrl ?? githubUrl);
-  const { blocks, items } = useMemo(() => readOverviewMarkers(children), [children]);
-  // A list with nothing but "Intro" in it has nowhere to take anyone.
+  const blocks = React.Children.toArray(children);
+  const articleRef = useRef<HTMLElement>(null);
+  const [items, setItems] = useState<CaseStudyOverviewItem[]>([]);
+  // Read from the page itself, so an entry can't drift from the header it points to.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const headings = articleRef.current?.querySelectorAll<HTMLHeadingElement>('h2[id]') ?? [];
+      setItems(Array.from(headings, (heading) => ({ id: heading.id, label: heading.textContent ?? '' })));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, children]);
+  // A list with only the overview in it has nowhere to take anyone.
   const hasOverviewNav = items.length > 1;
 
   const metaEntries = hasMeta
@@ -291,13 +277,15 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
         meta.tools ? { label: 'Tools', value: meta.tools } : null,
         meta.duration ? { label: 'Duration', value: meta.duration } : null,
         meta.skills ? { label: 'Skills', value: meta.skills } : null,
+        meta.time ? { label: 'Time', value: meta.time } : null,
+        meta.location ? { label: 'Location', value: meta.location } : null,
       ].filter(Boolean) as { label: string; value: React.ReactNode }[])
     : [];
 
   return (
     <article
-      id="intro"
-      className={cn('min-h-screen scroll-mt-20 bg-background', className)}
+      ref={articleRef}
+      className={cn('min-h-screen bg-background', className)}
       aria-label={`Case study: ${title}`}
     >
       <h1 className="sr-only">{title} case study</h1>
@@ -329,13 +317,11 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
             <CaseStudySectionReached project={project} section="overview">
             <section
               className="flex flex-col gap-showcase-illustration"
-              aria-labelledby="project-overview-heading"
+              aria-labelledby="overview"
             >
               <PopdownReveal reveal={revealed} delayMs={0}>
                 <div className="flex flex-col gap-2xs">
-                  <h2 id="project-overview-heading" className="type-label m-0 text-text-subtle">
-                    Overview
-                  </h2>
+                  <CaseStudyHeading title="Overview" />
                   <div className={cn(CASE_STUDY_OVERVIEW_COLUMNS_CLASS, '[&_p]:m-0')}>
                     {overview}
                   </div>
@@ -398,8 +384,8 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
 
         {blocks.length ? (
           <div className="flex flex-col gap-4 md:gap-8">
-            {blocks.map(({ node, id }, index) => (
-              <div key={index} id={id} className="scroll-mt-20">
+            {blocks.map((node, index) => (
+              <div key={index}>
                 <ScrollPopdownReveal delayMs={0}>
                   <CaseStudySectionReached
                     project={project}

@@ -42,7 +42,7 @@ export function DojoCourseworkRiveGrid() {
         ))}
       </div>
       <CaseStudyCaption
-        captionLabel="Coursework Grader"
+        captionLabel="Coursework"
         caption={
           <p>
             For some app features like the AI-powered Coursework Grader, I developed custom entry

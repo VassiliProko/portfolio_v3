@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import '@/src/components/ui/OnePrepOnboardingPreview.module.css';
+import { useStageSizes } from '@/src/components/layout/stageSize';
 import { fadeAt, type FadeClip } from '@/src/components/layout/previewTiming';
 
 const COMMENT = 'it has to be infinite!';
@@ -30,6 +31,7 @@ type MasterclassScreenProps = {
  * It has no background: the OnePrep screen underneath is the same blue.
  */
 export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morph, title, lessons, cursor, comment, exit }) => {
+  const sizes = useStageSizes();
   const grown = useTransform(time, (t) => fadeAt(t, morph));
   const at = (i: number) => (p: number) => CHAT_CARD[i] + (VIDEO_CARD[i] - CHAT_CARD[i]) * p;
   const left = useTransform(grown, (p) => `${at(0)(p)}%`);
@@ -59,10 +61,10 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
   return (
     <div className="absolute inset-0 overflow-hidden [container-type:size]">
       <motion.div className="absolute left-[3.13%] top-[27.6%] aspect-[1532/720] w-[35%]" style={{ x: titleX, opacity: titleOpacity }}>
-        <Image src={`${IMAGES}-title.webp`} alt="" fill sizes="240px" />
+        <Image src={`${IMAGES}-title.webp`} alt="" fill sizes={sizes(240)} />
       </motion.div>
       <motion.div className="absolute left-[42.1%] top-[75.6%] aspect-[1452/766] w-[50.8%]" style={{ y: lessonsY, opacity: lessonsOpacity }}>
-        <Image src={`${IMAGES}-lessons.webp`} alt="" fill sizes="340px" />
+        <Image src={`${IMAGES}-lessons.webp`} alt="" fill sizes={sizes(340)} />
       </motion.div>
       {/* The darker ring around the video. */}
       <motion.div
@@ -74,7 +76,7 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
         style={{ left, top, width, height, borderRadius: radius, opacity: cardOpacity }}
       >
         <motion.div className="absolute inset-0" style={{ opacity: videoOpacity }}>
-          <Image src={`${IMAGES}-card.webp`} alt="" fill sizes="360px" className="object-cover" />
+          <Image src={`${IMAGES}-card.webp`} alt="" fill sizes={sizes(360)} className="object-cover" />
         </motion.div>
       </motion.div>
       <motion.div className="absolute inset-0" style={{ x: pointerX, y: pointerY, opacity: pointerOpacity }}>
@@ -87,7 +89,7 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
           <motion.span className="ml-[0.3cqw] h-[4cqw] w-[0.35cqw] bg-white" style={{ opacity: caretOpacity }} />
         </motion.div>
         <div className="absolute left-[52.74%] top-[27.43%] aspect-[135.479/134.935] w-[9.48%]">
-          <Image src="/images/optimized/home/highlight-masterclass-cursor.svg" alt="" fill sizes="60px" />
+          <Image src="/images/optimized/home/highlight-masterclass-cursor.svg" alt="" fill sizes={sizes(60)} />
         </div>
       </motion.div>
     </div>

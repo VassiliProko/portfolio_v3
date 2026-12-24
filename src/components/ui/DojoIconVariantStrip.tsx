@@ -80,7 +80,7 @@ export function DojoIconVariantStrip() {
         </div>
       </section>
       <CaseStudyCaption
-        captionLabel="ICONS"
+        captionLabel="Icons"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
           <p>
