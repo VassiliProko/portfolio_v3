@@ -177,7 +177,7 @@ export const HOME_INTRO_HEADLINE_SEGMENTS = [
   { key: 'cooking', content: 'cooking' },
   { key: 'delightful', content: 'delightful' },
   { key: 'creations', content: 'creations' },
-  ...'across brand and apps.'.split(' ').map((content, index) => ({
+  ...'across apps and brand.'.split(' ').map((content, index) => ({
     key: `practice-${index}`,
     content,
   })),
