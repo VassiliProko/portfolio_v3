@@ -44,7 +44,8 @@ export const MasterclassScreen: React.FC<MasterclassScreenProps> = ({ time, morp
 
   const titleX = useTransform(time, (t) => `${(fadeAt(t, title) - 1 - fadeAt(t, exit)) * 40}%`);
   const titleOpacity = useTransform(time, (t) => fadeAt(t, title));
-  const lessonsY = useTransform(time, (t) => `${(1 - fadeAt(t, lessons) + fadeAt(t, exit)) * 60}%`);
+  // Drops out from under the video on the way in, and carries on down on the way out.
+  const lessonsY = useTransform(time, (t) => `${(fadeAt(t, lessons) - 1 + fadeAt(t, exit)) * 60}%`);
   const lessonsOpacity = useTransform(time, (t) => fadeAt(t, lessons));
 
   // The cursor and its comment move as one; offsets are in % of the stage.
