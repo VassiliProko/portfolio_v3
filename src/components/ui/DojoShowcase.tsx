@@ -80,6 +80,23 @@ const ICON_POOL = [
   'flashcards', 'question-bank', 'videos', 'glossary', 'lessons', 'mistakes', 'notes', 'past-papers',
   'exam-builder', 'databook', 'vocab-practice', 'cheatsheets', 'predicted-papers', 'textbook',
 ];
+/** Each icon's tile color in light and dark, matching the full artwork in `icons/`. */
+const ICON_TILES: Record<string, [light: string, dark: string]> = {
+  flashcards: ['#dff2fe', '#132b39'],
+  'question-bank': ['#e0e7ff', '#1e1c42'],
+  videos: ['#ede9fe', '#27183f'],
+  glossary: ['#fce7f3', '#381121'],
+  lessons: ['#ffedd4', '#3f150a'],
+  mistakes: ['#ffe4e6', '#400819'],
+  notes: ['#fef9c2', '#382312'],
+  'past-papers': ['#d0fae5', '#042a21'],
+  'exam-builder': ['#f5f5f5', '#1c1c1c'],
+  databook: ['#d0fae5', '#042a21'],
+  'vocab-practice': ['#fae8ff', '#341036'],
+  cheatsheets: ['#ecfcca', '#1b2d07'],
+  'predicted-papers': ['#ffe2e2', '#350f10'],
+  textbook: ['#fee3d6', '#310f10'],
+};
 const ICON_SLOTS = 6;
 /**
  * The places fill a 3×2 grid like a checkerboard. The top corners and bottom middle move up, the other three
@@ -100,7 +117,7 @@ function iconsAt(tick: number) {
   return icons;
 }
 
-/** Six places that trade three icons at a time with a short slide. */
+/** Six tiles that stay put while three at a time fade to a new color and slide in a new drawing. */
 export function DojoIconSwapTile() {
   const ref = React.useRef<HTMLDivElement>(null);
   const [paused, setPaused] = React.useState(false);
@@ -119,12 +136,17 @@ export function DojoIconSwapTile() {
         {iconsAt(tick).map((icon, slot) => {
           const name = ICON_POOL[icon];
           const { direction } = SWAP_GROUPS.find((group) => group.slots.includes(slot))!;
+          const [light, dark] = ICON_TILES[name];
           return (
-            <div key={slot} className="relative aspect-square">
+            <div
+              key={slot}
+              className="relative aspect-square overflow-hidden rounded-[22%] bg-[var(--tile-light)] transition-colors duration-[600ms] ease-in-out motion-reduce:transition-none dark:bg-[var(--tile-dark)]"
+              style={{ '--tile-light': light, '--tile-dark': dark } as React.CSSProperties}
+            >
               <AnimatePresence initial={false}>
                 <motion.div
                   key={name}
-                  className="absolute inset-0 overflow-hidden rounded-[22%]"
+                  className="absolute inset-0"
                   initial={still ? false : { y: `${direction * 18}%`, opacity: 0 }}
                   animate={{ y: '0%', opacity: 1 }}
                   exit={{ y: `${direction * -18}%`, opacity: 0 }}
@@ -134,7 +156,7 @@ export function DojoIconSwapTile() {
                     // eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size
                     <img
                       key={mode}
-                      src={`${DOJO}/icons/${name}-${mode}-tinted.svg`}
+                      src={`${DOJO}/icons/art/${name}-${mode}.svg`}
                       alt=""
                       width={120}
                       height={120}
@@ -246,7 +268,12 @@ export function DojoBadgeFanTile() {
 }
 
 /** The Rive files open on an empty frame, so reduced motion gets a still of the finished drawing instead. */
-export function DojoRiveTile({ file, label }: { file: string; label: string }) {
+export function DojoRiveTile({ file, label, raised = false }: {
+  file: string;
+  label: string;
+  /** Sits the drawing a little higher, for one that hangs low in its artboard. */
+  raised?: boolean;
+}) {
   const still = Boolean(useReducedMotion());
   const [paused, setPaused] = React.useState(false);
 
@@ -254,27 +281,30 @@ export function DojoRiveTile({ file, label }: { file: string; label: string }) {
     <PausableTile
       label={label}
       pauseLabel={label.toLowerCase()}
-      className="bg-[var(--color-coursework-grader-showcase-bg)]"
+      // A light lavender in the light theme; the dark theme keeps the deep purple.
+      className="bg-[#ede7fc] dark:bg-[var(--color-coursework-grader-showcase-bg)]"
       paused={paused}
       onPausedChange={setPaused}
     >
-      {still ? (
-        <Image
-          src={`/images/optimized/generallearning/${file}-still.webp`}
-          alt=""
-          fill
-          sizes="(max-width: 640px) 100vw, 540px"
-          className="object-cover"
-        />
-      ) : (
-        <ShowcaseRivePreview
-          riveSrc={`${DOJO}/rive/${file}.riv`}
-          ariaLabel={label}
-          playbackMode="entry-loop"
-          riveAlignment={Alignment.Center}
-          paused={paused}
-        />
-      )}
+      <div className={cn('absolute inset-0', raised && '-translate-y-[5%]')}>
+        {still ? (
+          <Image
+            src={`/images/optimized/generallearning/${file}-still.webp`}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 540px"
+            className="object-cover"
+          />
+        ) : (
+          <ShowcaseRivePreview
+            riveSrc={`${DOJO}/rive/${file}.riv`}
+            ariaLabel={label}
+            playbackMode="entry-loop"
+            riveAlignment={Alignment.Center}
+            paused={paused}
+          />
+        )}
+      </div>
     </PausableTile>
   );
 }

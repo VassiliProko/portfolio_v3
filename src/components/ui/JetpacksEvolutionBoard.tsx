@@ -17,11 +17,13 @@ const STAGES = [
   { name: 'Baby chick', src: `${JETPACKS}/assets/jetpacks-level-1.svg`, foot: 148, lift: 22 },
   { name: 'Orange jetpack', src: `${JETPACKS}/assets/jetpacks-level-3.svg`, foot: 162, lift: 22 },
   { name: 'Blue jetpack with headset', src: `${JETPACKS}/assets/jetpacks-level-4.svg`, foot: 162, lift: 22 },
-  { name: 'Suit and glasses', src: `${JETPACKS}/assets/jetpacks-level-5.svg`, foot: 162, lift: 22 },
 ];
-/** The set goes around the wheel twice, which is close enough for the next one to peek in at the side. */
-const SLOTS = [...STAGES, ...STAGES];
-const SLOT_DEG = 360 / SLOTS.length;
+/**
+ * Places around the wheel, close enough for the neighbors to peek in at the sides. There are more places than
+ * stages, so each takes whichever stage is due there, and only swaps while it is around the back.
+ */
+const SLOT_COUNT = 10;
+const SLOT_DEG = 360 / SLOT_COUNT;
 
 const STAGE_MS = 2400;
 /** After a swipe or a tap on a dot, that stage stays up longer before the wheel carries on. */
@@ -32,6 +34,16 @@ const SWIPE_PX = 40;
 /** Degrees the wheel turns when dragged across the full tile, so the mascot stays under the pointer. */
 const DRAG_DEG = 58;
 
+/**
+ * Waiting mascots look 30% strong (50% on hover), but stay solid so the wheel doesn't show through them.
+ * The filters mix each drawing toward the tile color of each theme.
+ */
+const FADED_CLASS = cn(
+  'cursor-pointer',
+  '[filter:grayscale(1)_contrast(0.18)_brightness(1.64)] hover:[filter:grayscale(1)_contrast(0.34)_brightness(1.46)]',
+  'dark:[filter:grayscale(1)_contrast(0.6)_brightness(0.5)] dark:hover:[filter:grayscale(1)_contrast(0.78)_brightness(0.64)]',
+);
+
 const wrap = (value: number, count: number) => ((value % count) + count) % count;
 
 /** The wheel itself. The marks sit between the mascots and make the turning visible. */
@@ -40,7 +52,7 @@ function WheelDisc() {
     <svg viewBox="0 0 200 200" className="absolute inset-0 size-full">
       <circle cx="100" cy="100" r="100" className="fill-surface-3" />
       <circle cx="100" cy="100" r="96.5" className="fill-surface-2" />
-      {Array.from({ length: SLOTS.length * 4 }, (_, index) => (
+      {Array.from({ length: SLOT_COUNT * 4 }, (_, index) => (
         <line
           key={index}
           x1="100"
@@ -69,7 +81,8 @@ function EvolutionTile() {
   // A drag that ends on a mascot also fires a click there, which shouldn't turn the wheel again.
   const didDrag = React.useRef(false);
   const stage = wrap(position, STAGES.length);
-  const activeSlot = wrap(position, SLOTS.length);
+  /** How many places a slot is from the top of the wheel, from -5 to 4. */
+  const offsetOf = (slot: number) => wrap(slot - position + SLOT_COUNT / 2, SLOT_COUNT) - SLOT_COUNT / 2;
 
   React.useEffect(() => {
     if (dragging) return;
@@ -94,8 +107,7 @@ function EvolutionTile() {
 
   const goToSlot = (slot: number) => {
     if (didDrag.current) return;
-    const half = SLOTS.length / 2;
-    setTurn({ position: position + wrap(slot - activeSlot + half, SLOTS.length) - half, held: true });
+    setTurn({ position: position + offsetOf(slot), held: true });
   };
 
   const toDegrees = (px: number) => (px / (ref.current?.offsetWidth || 1)) * DRAG_DEG;
@@ -129,26 +141,30 @@ function EvolutionTile() {
     >
       <motion.div aria-hidden className="absolute -left-[15%] top-[78%] aspect-square w-[130%]" style={{ rotate }}>
         <WheelDisc />
-        {SLOTS.map((item, index) => (
-          <div key={index} className="pointer-events-none absolute inset-0" style={{ transform: `rotate(${index * SLOT_DEG}deg)` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG brand assets; keep crisp vectors */}
-            <img
-              src={item.src}
-              alt=""
-              width={164}
-              height={164}
-              draggable={false}
-              // Pointer shortcut only: the dots below do the same for keyboards and screen readers.
-              onClick={index === activeSlot ? undefined : () => goToSlot(index)}
-              className={cn(
-                'pointer-events-auto absolute bottom-full left-1/2 h-auto w-[40%] transition duration-700 ease-in-out motion-reduce:transition-none',
-                index !== activeSlot && 'cursor-pointer opacity-30 grayscale hover:opacity-50',
-              )}
-              style={{ transform: `translate(-50%, ${((164 - item.foot - item.lift) / 164) * 100}%)` }}
-              decoding="async"
-            />
-          </div>
-        ))}
+        {Array.from({ length: SLOT_COUNT }, (_, index) => {
+          const offset = offsetOf(index);
+          const item = STAGES[wrap(position + offset, STAGES.length)];
+          return (
+            <div key={index} className="pointer-events-none absolute inset-0" style={{ transform: `rotate(${index * SLOT_DEG}deg)` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- SVG brand assets; keep crisp vectors */}
+              <img
+                src={item.src}
+                alt=""
+                width={164}
+                height={164}
+                draggable={false}
+                // Pointer shortcut only: the dots below do the same for keyboards and screen readers.
+                onClick={offset === 0 ? undefined : () => goToSlot(index)}
+                className={cn(
+                  'pointer-events-auto absolute bottom-full left-1/2 h-auto w-[40%] transition duration-700 ease-in-out motion-reduce:transition-none',
+                  offset !== 0 && FADED_CLASS,
+                )}
+                style={{ transform: `translate(-50%, ${((164 - item.foot - item.lift) / 164) * 100}%)` }}
+                decoding="async"
+              />
+            </div>
+          );
+        })}
       </motion.div>
       <div className="absolute inset-x-0 bottom-[6%] flex justify-center">
         {STAGES.map((item, index) => (

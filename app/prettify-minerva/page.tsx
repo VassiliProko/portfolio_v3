@@ -159,7 +159,7 @@ export default function PrettifyMinervaCaseStudyPage() {
           caption={
             <p>
               After facing a range of challenges like DOM quirks to styling messy table elements, I
-              published the extension on the chrome web store. The extension has gotten over 650+
+              published the extension on the chrome web store. The extension has gotten over 1,000+
               installs and 200+ active users. It was incredibly rewarding to take an idea from an
               initial design through development and ultimately launch a real, usable product. Along
               the way, I deepened my understanding of front-end development using JavaScript, HTML,

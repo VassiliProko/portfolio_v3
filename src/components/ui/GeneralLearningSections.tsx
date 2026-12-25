@@ -166,7 +166,7 @@ export function BrandContext({ title }: { title: string }) {
                       </span>
                     )}
                   </div>
-                  <p className="type-paragraph m-0 text-text">{brand.focus}</p>
+                  <p className="type-paragraph m-0 text-text-muted">{brand.focus}</p>
                 </div>
                 {brand.href && (
                   <>
@@ -285,7 +285,7 @@ export function DojoShowcase({ title }: { title: string }) {
       <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
         <DojoIconSwapTile />
         <DojoBadgeFanTile />
-        <DojoRiveTile file="icon-full-report" label="Full report animation" />
+        <DojoRiveTile file="icon-full-report" label="Full report animation" raised />
         <DojoRiveTile file="coursework-unfinished" label="Incomplete coursework animation" />
       </div>
     </section>

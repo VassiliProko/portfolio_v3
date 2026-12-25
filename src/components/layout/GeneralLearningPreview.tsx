@@ -200,7 +200,8 @@ export const GeneralLearningStage: React.FC<{
   playing?: boolean;
 }> = ({ time, timing, playing = true }) => {
   const sizes = useStageSizes();
-  const screens = useTransform(time, (t) => (t >= timing.outro.at ? 0 : 1));
+  // Hidden once Jetpacks covers them: light layers underneath show through as a pale edge on rounded corners.
+  const screens = useTransform(time, (t) => (t >= Math.min(timing.jetpacksScreen.at, timing.outro.at) ? 0 : 1));
   const onCover = useTransform(time, (t) => (t >= timing.outro.at + timing.outro.duration ? 0 : 1));
 
   const giftBackdrop = useTransform(time, (t) => fadeAt(t, timing.giftScreen));
