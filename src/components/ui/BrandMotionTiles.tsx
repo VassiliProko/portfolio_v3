@@ -3,7 +3,6 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion, useInView, useReducedMotion } from 'motion/react';
-import { Alignment } from '@rive-app/react-canvas';
 import { TILE_CLASS } from '@/src/components/ui/DojoShowcase';
 import { PauseButton } from '@/src/components/ui/PauseButton';
 import { ShowcaseRivePreview } from '@/src/components/ui/ShowcaseRivePreview';
@@ -12,7 +11,7 @@ import { cn } from '@/src/utils/cn';
 const BRANDS = '/images/optimized/generallearning/brands';
 
 /** The Rive files open on an empty frame, so reduced motion gets the brand's mascot instead. */
-function StillMascot({ brand, label }: { brand: 'mathsgenie' | 'oneprep'; label: string }) {
+function StillMascot({ brand, label }: { brand: 'oneprep'; label: string }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       {/* eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size */}
@@ -21,33 +20,11 @@ function StillMascot({ brand, label }: { brand: 'mathsgenie' | 'oneprep'; label:
   );
 }
 
-/** The genie animation from the MathsGenie landing page. */
-export function MathsGenieBanner() {
-  const still = Boolean(useReducedMotion());
-  const [paused, setPaused] = React.useState(false);
-  const label = 'MathsGenie landing page animation';
-
-  return (
-    <div className="group relative aspect-video w-full overflow-hidden rounded-[8px] bg-surface-1">
-      {still ? (
-        <StillMascot brand="mathsgenie" label={label} />
-      ) : (
-        <ShowcaseRivePreview
-          riveSrc="/other/genie-landing-page.riv"
-          ariaLabel={label}
-          playbackMode="entry-then-loop-once"
-          riveAlignment={Alignment.Center}
-          paused={paused}
-        />
-      )}
-      <PauseButton paused={paused} onToggle={() => setPaused((value) => !value)} label="genie animation" />
-    </div>
-  );
-}
-
 const GIFT_CARDS = [1, 2, 3].map((n) => `/images/optimized/home/mathsgenie-giftcard-${n}.webp`);
 const GIFT_CARD_ADVANCE_MS = 4200;
+/** Slow when it plays by itself, quick when it answers a click. */
 const GIFT_CARD_SWEEP = { duration: 1.2, ease: [0.45, 0, 0.25, 1] as [number, number, number, number] };
+const GIFT_CARD_CLICK_SWEEP = { duration: 0.4, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
 
 /** Gift cards sweep past one at a time. Click a neighbour to bring it in, or the middle card for the next one. */
 export function MathsGenieGiftCardTile() {
@@ -56,12 +33,12 @@ export function MathsGenieGiftCardTile() {
   const still = Boolean(useReducedMotion());
   const [paused, setPaused] = React.useState(false);
   /** Counts up or down without wrapping, so the row always travels the way it was asked to. */
-  const [step, setStep] = React.useState(0);
+  const [{ step, clicked }, setMove] = React.useState({ step: 0, clicked: false });
 
   // Starts over on every step, so a clicked card gets its full time.
   React.useEffect(() => {
     if (!inView || still || paused) return;
-    const timer = window.setTimeout(() => setStep((value) => value + 1), GIFT_CARD_ADVANCE_MS);
+    const timer = window.setTimeout(() => setMove((move) => ({ step: move.step + 1, clicked: false })), GIFT_CARD_ADVANCE_MS);
     return () => window.clearTimeout(timer);
   }, [inView, still, paused, step]);
 
@@ -80,12 +57,12 @@ export function MathsGenieGiftCardTile() {
             aria-label={front ? `Gift card ${card + 1} of ${GIFT_CARDS.length}, show the next one` : `Show gift card ${card + 1}`}
             aria-hidden={hidden}
             tabIndex={hidden ? -1 : 0}
-            onClick={() => setStep(front ? slot + 1 : slot)}
+            onClick={() => setMove({ step: front ? slot + 1 : slot, clicked: true })}
             className="absolute left-1/2 top-1/2 aspect-[8/5] w-[72%] cursor-pointer overflow-hidden rounded-[12px] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
             initial={false}
             animate={{ x: `${-50 + offset * 98}%`, y: '-50%', scale: front ? 1 : 0.88, opacity: front ? 1 : 0.5 }}
             whileHover={front ? undefined : { opacity: 0.8, transition: { duration: 0.2 } }}
-            transition={still ? { duration: 0 } : GIFT_CARD_SWEEP}
+            transition={still ? { duration: 0 } : clicked ? GIFT_CARD_CLICK_SWEEP : GIFT_CARD_SWEEP}
           >
             <Image src={GIFT_CARDS[card]} alt="" fill sizes="(max-width: 640px) 72vw, 390px" className="object-cover" />
           </motion.button>

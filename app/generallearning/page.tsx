@@ -70,7 +70,7 @@ export default function GeneralLearningCaseStudyPage() {
         of them in Rive.
       </ProjectHeading>
       <DojoShowcase title="RevisionDojo icons" />
-      <BrandMotionShowcase title="MathsGenie and OnePrep" />
+      <BrandMotionShowcase title="Pro as a gift" />
 
       <SideQuest title="Side quest" />
 

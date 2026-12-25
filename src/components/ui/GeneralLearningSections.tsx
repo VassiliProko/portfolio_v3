@@ -7,7 +7,7 @@ import {
   DojoIconSwapTile,
   DojoRiveTile,
 } from '@/src/components/ui/DojoShowcase';
-import { MathsGenieBanner, MathsGenieGiftCardTile, OnePrepTrialTile } from '@/src/components/ui/BrandMotionTiles';
+import { MathsGenieGiftCardTile, OnePrepTrialTile } from '@/src/components/ui/BrandMotionTiles';
 import { JetpacksChatBoard } from '@/src/components/ui/JetpacksChatBoard';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
 import { JetpacksShowcaseLockup } from '@/src/components/ui/JetpacksShowcaseLockup';
@@ -289,14 +289,14 @@ export function BrandMotionShowcase({ title }: { title: string }) {
   return (
     <section aria-label={title} className="flex flex-col gap-md pt-xl md:pt-3xl">
       <SectionHeader as="h3" title={title}>
-        <p>For MathsGenie I animated the genie on the landing page and designed the gift cards. For OnePrep, I animated the Pro trial unlock.</p>
+        <p>
+          I wanted getting Pro to feel like being given a present, from picking a gift card for someone to watching your own
+          gift open.
+        </p>
       </SectionHeader>
-      <div className={cn('flex flex-col', MEDIA_GAP_CLASS)}>
-        <MathsGenieBanner />
-        <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
-          <MathsGenieGiftCardTile />
-          <OnePrepTrialTile />
-        </div>
+      <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
+        <MathsGenieGiftCardTile />
+        <OnePrepTrialTile />
       </div>
     </section>
   );
@@ -309,14 +309,17 @@ export function SideQuest({ title }: { title: string }) {
       <figure className="m-0 flex flex-col gap-md">
         {/* 16:9 beside 1:1, so both end up the same height. */}
         <div className={cn('grid grid-cols-1 sm:grid-cols-[16fr_9fr]', MEDIA_GAP_CLASS)}>
-          <Image
-            src={`${ASSETS}/design-workshop-demo.webp`}
-            alt="Two presenters beside a screen showing the RevisionDojo website, in front of a full room"
-            width={2000}
-            height={1125}
-            className="block aspect-video h-full w-full rounded-[8px] object-cover"
-            sizes="(max-width: 640px) 100vw, 700px"
-          />
+          <div className="aspect-video h-full w-full overflow-hidden rounded-[8px]">
+            {/* Zoomed from the left edge, so the left side of the room stays where it is. */}
+            <Image
+              src={`${ASSETS}/design-workshop-demo.webp`}
+              alt="Two presenters beside a screen showing the RevisionDojo website, in front of a full room"
+              width={2000}
+              height={1125}
+              className="block h-full w-full origin-left scale-[1.15] object-cover brightness-[1.06] contrast-[1.06] saturate-[1.12]"
+              sizes="(max-width: 640px) 115vw, 800px"
+            />
+          </div>
           <Image
             src={`${ASSETS}/design-workshop-card.webp`}
             alt="RevisionDojo x Lovable Design Workshop event card, with the RevisionDojo ninja in a space suit"
@@ -329,7 +332,7 @@ export function SideQuest({ title }: { title: string }) {
         <figcaption>
           <CaseStudyText>
             <p>
-              Outside the day job, I gave a design engineering demo to a full room at the{' '}
+              I gave a design engineering demo to 60+ people at the{' '}
               <a
                 href="https://www.linkedin.com/feed/update/urn:li:activity:7497843694407188499/"
                 target="_blank"
@@ -338,7 +341,7 @@ export function SideQuest({ title }: { title: string }) {
               >
                 RevisionDojo x Lovable design workshop
               </a>
-              .
+              , sharing a bit on designing in this AI era.
             </p>
           </CaseStudyText>
         </figcaption>

@@ -14,13 +14,36 @@ const LINES = [
   'that was my face',
   'i flew here btw',
   'do u have seeds',
-  'my exam is in 5 min',
-  'bawk. sorry, reflex',
-  'why did u cross the road',
+  'bawk bawk',
+  'i lowkey need a job',
   'poke me again. i dare u',
   'ok i did not think u would',
-  'calling my lawyer (a goose)',
+  'calling my lawyer',
 ];
+
+/** About as many letters as fit across the bubble. */
+const MAX_LINE_LENGTH = 15;
+
+/** Breaks a line into rows of about the same length. A browser's own wrapping would leave the bubble at its full
+ *  width, with empty space beside the text. */
+function balance(text: string): string {
+  if (text.length <= MAX_LINE_LENGTH) return text;
+  const words = text.split(' ');
+  let best = { rows: [text], longest: Infinity };
+  const split = (from: number, rows: string[], left: number) => {
+    if (left === 1) {
+      const all = [...rows, words.slice(from).join(' ')];
+      const longest = Math.max(...all.map((row) => row.length));
+      if (longest < best.longest) best = { rows: all, longest };
+      return;
+    }
+    for (let to = from + 1; to <= words.length - left + 1; to += 1) {
+      split(to, [...rows, words.slice(from, to).join(' ')], left - 1);
+    }
+  };
+  for (let count = 2; count <= words.length && best.longest > MAX_LINE_LENGTH; count += 1) split(0, [], count);
+  return best.rows.join('\n');
+}
 
 type JetpacksWavingAnimationProps = {
   /** Subtitle paragraph under the animation. */
@@ -32,12 +55,12 @@ type JetpacksWavingAnimationProps = {
 function SpeechBubble({ text, still }: { text: string; still: boolean }) {
   return (
     <motion.div
-      className="pointer-events-none absolute bottom-[95%] right-[58%] w-max max-w-[8rem] origin-bottom-right text-balance rounded-[18px] bg-white px-4 py-2 text-center font-sans text-sm font-bold leading-tight text-[#18181b] md:max-w-[10.5rem] md:rounded-[20px] md:text-lg md:leading-tight"
+      className="pointer-events-none absolute bottom-[95%] right-[58%] w-max origin-bottom-right whitespace-pre rounded-[18px] bg-white px-4 py-2 text-center font-sans text-sm font-bold leading-tight text-[#18181b] md:rounded-[20px] md:text-lg md:leading-tight"
       initial={{ opacity: 0, scale: still ? 1 : 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
-      {text}
+      {balance(text)}
       {/* Leans to the right, down to a tip that the round line joins soften. */}
       <svg aria-hidden viewBox="0 0 24 20" className="absolute right-3 top-[calc(100%-5px)] h-5 w-6">
         <path d="M3 3H20.5L19.5 16.5Z" className="fill-white stroke-white" strokeWidth="5" strokeLinejoin="round" />
