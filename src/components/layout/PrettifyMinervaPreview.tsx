@@ -36,7 +36,8 @@ export const PrettifyMinervaPreview: React.FC<{ active: boolean }> = ({ active }
       ref={videoRef}
       aria-hidden
       className={cn(
-        'pointer-events-none absolute inset-0 h-full w-full object-cover',
+        // 1px past the frame, so the cover's white bottom edge can't peek out from under it.
+        'pointer-events-none absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] max-w-none object-cover',
         // Stays clear until frames are running, so a slow load never flashes an empty box.
         playing ? 'opacity-100' : 'opacity-0 transition-opacity duration-300 ease-out motion-reduce:transition-none',
       )}
