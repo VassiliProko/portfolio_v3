@@ -49,7 +49,7 @@ export function GeneralLearningReel({ title }: { title: string }) {
   }, [prefersReducedMotion, time]);
 
   return (
-    <section ref={ref} aria-label={title} className="pb-2xl md:pb-4xl">
+    <section ref={ref} aria-label={title} className="pb-xl md:pb-2xl">
       <div className="group relative aspect-video w-full overflow-hidden rounded-[8px] bg-surface-1">
         <div
           role="img"

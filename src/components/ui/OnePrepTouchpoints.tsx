@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useAnimate, useInView, useReducedMotion } from 'motion/react';
 import { FixedOnboardingFooter, SLIDES } from '@/src/components/ui/OnePrepOnboardingPreview';
 import phoneStyles from '@/src/components/ui/OnePrepOnboardingPreview.module.css';
 import { cn } from '@/src/utils/cn';
@@ -20,8 +20,8 @@ const STILL = { duration: 0 };
 
 const STEPS = [
   {
-    title: 'First open',
-    body: 'I showed the product before asking for a sign up. Each of the five screens had one feature in use, and sign up stayed in the same place on all of them, so nobody had to swipe to the end.',
+    title: 'Launch screen',
+    body: 'The first launch is where a new student decides whether to stay. I put the product’s value up front, one feature per screen, and kept sign up one tap away on all five, to cut drop-off before it could start.',
   },
   {
     title: 'Reminders',
@@ -31,7 +31,7 @@ const STEPS = [
 
 const wrap = (slot: number) => ((slot % SLIDES.length) + SLIDES.length) % SLIDES.length;
 
-/** Slides travelling left. Drawn twice in step: once inside the phone's screen, once faded behind the phone. */
+/** Slides travelling left across the phone's screen. */
 function SlideTrack({ step, still, className }: { step: number; still: boolean; className: string }) {
   return [-2, -1, 0, 1, 2].map((offset) => {
     const slot = step + offset;
@@ -49,7 +49,11 @@ function SlideTrack({ step, still, className }: { step: number; still: boolean; 
   });
 }
 
-function Notification({ still }: { still: boolean }) {
+function Notification({ still, onArrive }: { still: boolean; onArrive: () => void }) {
+  React.useEffect(() => {
+    if (!still) onArrive();
+  }, [still, onArrive]);
+
   return (
     <motion.div
       className={styles.notification}
@@ -94,6 +98,12 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
   const [held, setHeld] = React.useState(false);
   const running = inView && !held && !still;
   const reminding = moment === 1;
+  const [phoneRef, animate] = useAnimate<HTMLDivElement>();
+
+  const buzz = React.useCallback(() => {
+    if (!phoneRef.current) return;
+    animate(phoneRef.current, { x: [0, -4, 4, -4, 4, -3, 3, -1, 0] }, { duration: 0.5, delay: 0.15, ease: 'linear' });
+  }, [animate, phoneRef]);
 
   React.useEffect(() => {
     if (!running || reminding) return;
@@ -107,7 +117,8 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
     return () => window.clearTimeout(timer);
   }, [running, reminding, ping]);
 
-  const transition = still ? STILL : SWEEP;
+  /** The old screen goes first, then the new one comes in. */
+  const fade = (entering: boolean) => (still ? STILL : { duration: 0.3, delay: entering ? 0.25 : 0 });
 
   return (
     <div
@@ -123,29 +134,14 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
       onPointerLeave={() => setHeld(false)}
     >
       <div className="relative aspect-[879/1832] h-[88%]">
-        <motion.div
-          className={styles.overflowScreen}
-          initial={false}
-          animate={{ opacity: reminding ? 0 : 0.5, x: reminding ? '-60%' : '0%' }}
-          transition={transition}
-        >
-          <SlideTrack step={slide} still={still} className={styles.peekSlide} />
-        </motion.div>
-
         {/* The phone buzzes as each notification lands. */}
-        <motion.div
-          key={reminding ? `ping-${ping}` : 'tour'}
-          className="absolute inset-0"
-          initial={false}
-          animate={reminding && !still ? { x: [0, -3, 3, -2, 2, 0], rotate: [0, -0.7, 0.7, -0.4, 0.4, 0] } : { x: 0, rotate: 0 }}
-          transition={{ duration: 0.4, delay: reminding ? 0.75 : 0 }}
-        >
+        <div ref={phoneRef} className="absolute inset-0">
           <div className={phoneStyles.screen}>
             <motion.div
               className="absolute inset-0"
               initial={false}
-              animate={{ x: reminding ? '-100%' : '0%' }}
-              transition={transition}
+              animate={{ opacity: reminding ? 0 : 1 }}
+              transition={fade(!reminding)}
             >
               <div className={phoneStyles.slideViewport}>
                 <div className={phoneStyles.dynamicIslandSafeArea} />
@@ -167,11 +163,19 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
             <motion.div
               className="absolute inset-0"
               initial={false}
-              animate={{ x: reminding ? '0%' : '100%' }}
-              transition={transition}
+              animate={{ opacity: reminding ? 1 : 0 }}
+              transition={fade(reminding)}
             >
               <Image src={`${ASSETS}/oneprep-reminders-blank.webp`} alt="" fill sizes="320px" className="object-fill" />
             </motion.div>
+            {/* Inside the screen, so the notification is clipped like anything else on the phone. */}
+            <div className={styles.notificationLayer}>
+              <AnimatePresence mode="wait">
+                {reminding ? (
+                  <DelayedNotification key={ping} still={still} delayed={ping === 0} onArrive={buzz} />
+                ) : null}
+              </AnimatePresence>
+            </div>
           </div>
           <Image
             src="/images/optimized/Other/iphone_case.webp"
@@ -181,12 +185,6 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
             className={phoneStyles.phoneFrame}
             draggable={false}
           />
-        </motion.div>
-
-        <div className={cn(styles.overflowScreen, 'z-10')}>
-          <AnimatePresence mode="wait">
-            {reminding ? <DelayedNotification key={ping} still={still} delayed={ping === 0} /> : null}
-          </AnimatePresence>
         </div>
       </div>
     </div>
@@ -194,7 +192,15 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
 }
 
 /** The first notification waits for the reminder screen to finish sliding in. */
-function DelayedNotification({ still, delayed }: { still: boolean; delayed: boolean }) {
+function DelayedNotification({
+  still,
+  delayed,
+  onArrive,
+}: {
+  still: boolean;
+  delayed: boolean;
+  onArrive: () => void;
+}) {
   const [shown, setShown] = React.useState(!delayed || still);
   React.useEffect(() => {
     if (shown) return;
@@ -202,25 +208,27 @@ function DelayedNotification({ still, delayed }: { still: boolean; delayed: bool
     return () => window.clearTimeout(timer);
   }, [shown]);
 
-  return shown ? <Notification still={still} /> : null;
+  return shown ? <Notification still={still} onArrive={onArrive} /> : null;
 }
 
 /**
- * The first two touchpoints told by one phone. It stays put while the text scrolls past, and switches from
- * the onboarding tour to the reminder prompt when the second text reaches the reading line.
+ * The first two touchpoints told by one phone. Text and phone stay put while the page scrolls, and both fade
+ * from the onboarding tour to the reminder prompt halfway through the section.
  */
 export function OnePrepTouchpoints() {
-  const secondRef = React.useRef<HTMLDivElement>(null);
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const pinnedRef = React.useRef<HTMLDivElement>(null);
   const [moment, setMoment] = React.useState(0);
   const still = Boolean(useReducedMotion());
 
   React.useEffect(() => {
     const update = () => {
-      const top = secondRef.current?.getBoundingClientRect().top;
-      if (top === undefined) return;
-      // On narrow screens the phone fills the upper part, so the text is read lower down.
-      const line = window.innerWidth < 768 ? 0.85 : 0.6;
-      setMoment(top < window.innerHeight * line ? 1 : 0);
+      const section = sectionRef.current;
+      const pinned = pinnedRef.current;
+      if (!section || !pinned) return;
+      // How far the page has scrolled while the pair has been stuck in place.
+      const travelled = parseFloat(getComputedStyle(pinned).top) - section.getBoundingClientRect().top;
+      setMoment(travelled > (section.offsetHeight - pinned.offsetHeight) / 2 ? 1 : 0);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -232,34 +240,32 @@ export function OnePrepTouchpoints() {
   }, []);
 
   return (
-    <section aria-label="First open and reminders" className="md:grid md:grid-cols-[5fr_7fr] md:gap-x-16">
-      <div className="sticky top-14 z-10 bg-background pb-sm pt-2 md:top-20 md:z-0 md:col-start-2 md:row-start-1 md:self-start md:p-0">
+    <section ref={sectionRef} aria-label="Launch screen and reminders">
+      <div ref={pinnedRef} className="sticky top-14 flex flex-col gap-md md:top-20 md:grid md:grid-cols-[5fr_7fr] md:gap-x-16">
         <div
-          className="h-[56svh] overflow-hidden rounded-[8px] md:h-[min(calc(100svh-7rem),720px)]"
+          className="h-[52svh] overflow-hidden rounded-[8px] md:col-start-2 md:row-start-1 md:h-[min(calc(100svh-7rem),720px)]"
           style={{ backgroundColor: 'var(--color-highlight-general-learning)' }}
         >
           <Phone moment={moment} still={still} />
         </div>
-      </div>
-      <div className="md:col-start-1 md:row-start-1">
-        {STEPS.map((step, index) => (
-          <div
-            key={step.title}
-            ref={index === 1 ? secondRef : undefined}
-            className="flex min-h-[44svh] flex-col gap-2xs pt-md md:h-[min(calc(100svh-7rem),720px)] md:min-h-0 md:justify-center md:pt-0"
-          >
+        {/* Both texts share one cell, so one replaces the other where it stands. */}
+        <div className="grid content-start md:col-start-1 md:row-start-1">
+          {STEPS.map((step, index) => (
             <div
+              key={step.title}
               className={cn(
-                'flex flex-col gap-2xs transition-opacity duration-large motion-reduce:transition-none',
-                moment !== index && 'md:opacity-30',
+                'col-start-1 row-start-1 flex flex-col gap-2xs transition-opacity duration-medium motion-reduce:transition-none',
+                moment === index ? 'opacity-100 delay-200' : 'pointer-events-none opacity-0',
               )}
             >
-              <h3 className="type-label m-0 text-text-subtle">{step.title}</h3>
+              <h3 className="type-subtitle m-0 text-text">{step.title}</h3>
               <p className="type-paragraph m-0 text-text">{step.body}</p>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+      {/* Scroll distance over which the pair stays put: the first half shows one step, the second half the other. */}
+      <div aria-hidden className="h-[90svh]" />
     </section>
   );
 }

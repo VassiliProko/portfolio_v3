@@ -1,6 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
-import { ArrowDown, Link } from '@phosphor-icons/react/dist/ssr';
+import { Folder, Link } from '@phosphor-icons/react/dist/ssr';
 import {
   DojoBadgeRankTile,
   DojoIconBanner,
@@ -13,6 +13,8 @@ import { JetpacksShowcaseLockup } from '@/src/components/ui/JetpacksShowcaseLock
 import { JetpacksSilhouetteBoard } from '@/src/components/ui/JetpacksSilhouetteBoard';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { CaseStudyText } from '@/src/components/ui/CaseStudyText';
+import { sectionIdFromLabel } from '@/src/utils/section-id';
+import { SmoothAnchor } from '@/src/components/ui/SmoothAnchor';
 import { cn } from '@/src/utils/cn';
 import styles from './GeneralLearningSections.module.css';
 
@@ -33,7 +35,14 @@ function SectionHeader({
 }) {
   return (
     <header className="flex flex-col gap-2xs">
-      <CaseStudyHeading title={title} as={Tag} />
+      {Tag === 'h3' ? (
+        // Sub-headings are in the text face: mono is kept for section headers.
+        <h3 id={sectionIdFromLabel(title)} className="type-subtitle m-0 scroll-mt-20 text-text">
+          {title}
+        </h3>
+      ) : (
+        <CaseStudyHeading title={title} />
+      )}
       <CaseStudyText>{children}</CaseStudyText>
     </header>
   );
@@ -49,27 +58,24 @@ export function ProjectHeading({ title, children }: { title: string; children: R
   );
 }
 
-const PROJECTS = [
+const PROJECTS: { href: `#${string}`; name: string; brands: string[]; body: string }[] = [
   {
-    href: '#oneprep',
-    name: 'OnePrep',
+    href: '#bringing-students-back',
+    name: 'Bringing students back',
+    brands: ['OnePrep'],
     body: 'Onboarding, reminders and a weekly email to bring students back.',
-    mark: `${ASSETS}/oneprep-app-icon.webp`,
-    markClassName: '',
   },
   {
-    href: '#jetpacks',
-    name: 'Jetpacks',
+    href: '#designing-a-new-mascot',
+    name: 'Designing a new mascot',
+    brands: ['Jetpacks'],
     body: 'A mascot, from logo to characters and motion.',
-    mark: '/images/optimized/jetpacks/jetpacks-logomark.svg',
-    markClassName: 'bg-jetpacks-media p-1.5',
   },
   {
-    href: '#revisiondojo',
-    name: 'RevisionDojo',
-    body: 'Icons, badges and Rive animations in one style.',
-    mark: '/images/optimized/dojo-icons/icons/flashcards-light-tinted.svg',
-    markClassName: '',
+    href: '#icons-badges-and-animation',
+    name: 'Icons, badges and animation',
+    brands: ['RevisionDojo', 'MathsGenie'],
+    body: 'Creating under a cohesive visual language.',
   },
 ];
 
@@ -153,8 +159,8 @@ export function BrandContext({ title }: { title: string }) {
                 </div>
                 {brand.href && (
                   <>
-                    {/* The card's own slate, like the ring round the mascot. Shows on hover or keyboard focus. */}
-                    <span className="absolute right-4 top-4 flex text-surface-1 opacity-0 transition duration-medium group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {/* White in both themes, over the banner. Shows on hover or keyboard focus. */}
+                    <span className="absolute right-4 top-4 flex text-white opacity-0 transition duration-medium group-hover:opacity-100 group-focus-visible:opacity-100">
                       <Link size={20} aria-hidden />
                     </span>
                     <span className="sr-only">(opens in a new tab)</span>
@@ -165,29 +171,28 @@ export function BrandContext({ title }: { title: string }) {
           );
         })}
       </ul>
-      <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-3 md:gap-4">
+      <CaseStudyHeading title="Featured projects" as="h3" className="pt-2xl md:pt-3xl" />
+      {/* Pulled out by the rows' own padding, so their text lines up with the header. */}
+      <ul className="-mx-sm my-0 flex list-none flex-col p-0">
         {PROJECTS.map((project) => (
           <li key={project.href}>
-            <a
+            <SmoothAnchor
               href={project.href}
-              className="group flex h-full flex-col gap-md rounded-[8px] bg-surface-1 p-md transition-colors duration-medium hover:bg-surface-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline md:gap-xl"
+              className="flex items-start gap-xs rounded-[8px] px-sm py-xs transition-colors duration-medium hover:bg-surface-1 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-outline"
             >
-              <span className="flex items-start justify-between">
-                <span className={cn('relative size-11 overflow-hidden rounded-[8px]', project.markClassName)}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small local marks */}
-                  <img src={project.mark} alt="" width={44} height={44} className="h-full w-full object-contain" />
+              <Folder size={20} aria-hidden className="mt-0.5 flex-none text-text-muted opacity-50" />
+              <span className="flex min-w-0 flex-col">
+                <span className="flex flex-wrap items-center gap-x-2xs gap-y-3xs">
+                  <span className="type-paragraph text-text">{project.name}</span>
+                  {project.brands.map((brand) => (
+                    <span key={brand} className="rounded-[6px] bg-surface-2 px-2 py-0.5 text-sm font-medium leading-tight text-text-muted">
+                      {brand}
+                    </span>
+                  ))}
                 </span>
-                <ArrowDown
-                  size={20}
-                  aria-hidden
-                  className="text-text-muted transition-transform duration-medium group-hover:translate-y-0.5 motion-reduce:transition-none"
-                />
+                <span className="type-paragraph text-text-muted">{project.body}</span>
               </span>
-              <span className="flex flex-col gap-2xs">
-                <span className="type-label text-text-subtle">{project.name}</span>
-                <span className="type-paragraph text-text">{project.body}</span>
-              </span>
-            </a>
+            </SmoothAnchor>
           </li>
         ))}
       </ul>

@@ -1,34 +1,23 @@
-/* The phone's screen area without its clipping, so things can hang out past the frame. */
-.overflowScreen {
+/* Covers the phone's screen, so the notification is sized from the screen's width. */
+.notificationLayer {
   container-type: inline-size;
   position: absolute;
-  inset: 2.1% 4.1% 2.45%;
-}
-
-/* Same box as the slide inside the phone, so a slide leaving the frame carries on at the same height. */
-.peekSlide {
-  position: absolute;
-  top: 10cqw;
-  left: 0;
-  width: 100cqw;
-  height: 116.54cqw;
-  overflow: hidden;
-  border-radius: 6cqw;
-  background: #fff;
+  inset: 0;
 }
 
 .notification {
   position: absolute;
   top: 32cqw;
-  left: -7cqw;
+  left: 4cqw;
   display: flex;
-  width: 114cqw;
+  width: 92cqw;
   align-items: center;
-  gap: 5cqw;
+  gap: 3.5cqw;
   border: 1px solid rgb(0 0 0 / 10%);
-  border-radius: 7.5cqw;
+  border-radius: 6cqw;
   background: #fff;
-  padding: 5.5cqw 5cqw;
+  box-shadow: 0 2cqw 7cqw rgb(0 0 0 / 14%);
+  padding: 4cqw;
   color: #0a0a0a;
   font-family: 'OnePrep Inter', sans-serif;
   text-align: left;
@@ -36,11 +25,11 @@
 
 .notificationIcon {
   position: relative;
-  width: 16cqw;
-  height: 16cqw;
+  width: 13cqw;
+  height: 13cqw;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 4cqw;
+  border-radius: 3.2cqw;
 }
 
 .notificationHeader {
@@ -51,7 +40,7 @@
 
 .notificationHeader strong {
   font-family: 'OnePrep DM Sans', sans-serif;
-  font-size: 6cqw;
+  font-size: 5cqw;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -59,14 +48,14 @@
 
 .notificationHeader span {
   color: #737373;
-  font-size: 4cqw;
+  font-size: 3.6cqw;
 }
 
 .notificationBody {
   margin: 1cqw 0 0;
   color: #0a0a0a;
   font-family: 'OnePrep Inter', sans-serif;
-  font-size: 4.3cqw;
+  font-size: 3.9cqw;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.35;

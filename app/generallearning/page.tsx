@@ -49,21 +49,21 @@ export default function GeneralLearningCaseStudyPage() {
 
       <BrandContext title="Brands" />
 
-      <ProjectHeading title="OnePrep">
-        To improve retention, I worked on three moments that bring a student back: the first open, the reminder ask and
+      <ProjectHeading title="Bringing students back">
+        To improve retention on OnePrep, I worked on three moments that bring a student back: the launch screen, the reminder ask and
         the weekly email.
       </ProjectHeading>
       <OnePrepTouchpoints />
       <WeeklyEmail title="Weekly email" />
 
-      <ProjectHeading title="Jetpacks">
-        I led the mascot design for an AI study workspace. The chicken had to read at icon size, still be expressive,
+      <ProjectHeading title="Designing a new mascot">
+        I led the mascot design for Jetpacks, an AI study workspace. The chicken had to read at icon size, still be expressive,
         and hold up across the logo, the product and the plans page.
       </ProjectHeading>
       <JetpacksShowcase title="Jetpacks mascot" />
 
-      <ProjectHeading title="RevisionDojo">
-        I helped craft 50+ icons and badges in one illustration style, with light and dark versions, and animated some
+      <ProjectHeading title="Icons, badges and animation">
+        I helped craft 50+ RevisionDojo icons and badges in one illustration style, with light and dark versions, and animated some
         of them in Rive.
       </ProjectHeading>
       <DojoShowcase title="RevisionDojo icons" />

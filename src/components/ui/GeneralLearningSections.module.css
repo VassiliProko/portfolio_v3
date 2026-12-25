@@ -50,13 +50,7 @@
 /* Washed more lightly, so its sky stays blue. */
 .jetpacks { --from: #ff8a1f; --to: #f4607a; --tint: 14%; }
 
-/* The sky is in three layers, so the clouds and castle stay at their edges at any banner shape. */
-.jetpacks::before {
-  background:
-    url('/images/optimized/generallearning/brands/jetpacks-left.svg') left bottom / auto 100% no-repeat,
-    url('/images/optimized/generallearning/brands/jetpacks-castle.svg') right bottom / auto 100% no-repeat,
-    url('/images/optimized/generallearning/brands/jetpacks-sky.webp') center / cover no-repeat;
-}
+.jetpacks::before { --scene: url('/images/optimized/generallearning/brands/jetpacks-scene.webp'); --view: 80% bottom; }
 
 /* Busy landscapes, zoomed in from the ground up so their shapes aren't tiny next to the mascot. */
 .onePrep::before,
