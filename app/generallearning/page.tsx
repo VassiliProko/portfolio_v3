@@ -11,6 +11,7 @@ import {
   SideQuest,
   WeeklyEmail,
 } from '@/src/components/ui/GeneralLearningSections';
+import { MoreProjects } from '@/src/components/layout/MoreProjects';
 import { OnePrepTouchpoints } from '@/src/components/ui/OnePrepTouchpoints';
 import { RetentionLeak } from '@/src/components/ui/RetentionLeak';
 
@@ -75,6 +76,8 @@ export default function GeneralLearningCaseStudyPage() {
       <SideQuest title="Side quest" />
 
       <Reflection title="Reflection" />
+
+      <MoreProjects title="See more" hrefs={['/claudebuilderclub', '/prettify-minerva']} />
     </CaseStudyLayout>
   );
 }

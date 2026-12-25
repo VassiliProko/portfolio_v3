@@ -54,7 +54,7 @@ export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
   },
 ];
 
-const ProjectCard: React.FC<{ project: HighlightedProject; priority: boolean }> = ({
+export const ProjectCard: React.FC<{ project: HighlightedProject; priority: boolean }> = ({
   project,
   priority,
 }) => {

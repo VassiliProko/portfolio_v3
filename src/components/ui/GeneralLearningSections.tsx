@@ -62,7 +62,7 @@ export function ProjectHeading({ title, children }: { title: string; children: R
   );
 }
 
-const PROJECTS: { href: `#${string}`; name: string; brands: string[]; body: string }[] = [
+const PROJECTS: { href: `#${string}`; name: string; brands?: string[]; body: string }[] = [
   {
     href: '#bringing-students-back',
     name: 'Bringing students back',
@@ -78,7 +78,6 @@ const PROJECTS: { href: `#${string}`; name: string; brands: string[]; body: stri
   {
     href: '#icons-badges-and-animation',
     name: 'Icons, badges and animation',
-    brands: ['RevisionDojo', 'MathsGenie'],
     body: 'Creating under a cohesive visual language.',
   },
 ];
@@ -109,6 +108,7 @@ const BRANDS = [
     name: 'Jetpacks',
     href: 'https://jetpacks.com',
     focus: 'AI study workspace',
+    isNew: true,
     mascot: `${ASSETS}/brands/jetpacks-card.svg`,
     tileClassName: styles.jetpacks,
   },
@@ -158,7 +158,14 @@ export function BrandContext({ title }: { title: string }) {
                 </span>
                 {/* In a row the text keeps the narrowest card's width, so it never rewraps and the height holds. */}
                 <div className="flex flex-col gap-3xs px-sm pb-lg pt-2xs md:w-[calc((100cqw-3rem)/4.12)] md:px-md">
-                  <h3 className="type-subtitle m-0 text-text">{brand.name}</h3>
+                  <div className="flex items-center gap-2xs">
+                    <h3 className="type-subtitle m-0 text-text">{brand.name}</h3>
+                    {brand.isNew && (
+                      <span className="flex-none rounded-[6px] bg-[#FFC000]/20 px-2 py-0.5 text-sm font-medium leading-tight text-[#946300] dark:bg-[#FFC000]/15 dark:text-[#FFD452]">
+                        New
+                      </span>
+                    )}
+                  </div>
                   <p className="type-paragraph m-0 text-text">{brand.focus}</p>
                 </div>
                 {brand.href && (
@@ -188,7 +195,7 @@ export function BrandContext({ title }: { title: string }) {
               <span className="flex min-w-0 flex-col">
                 <span className="flex flex-wrap items-center gap-x-2xs gap-y-3xs">
                   <span className="type-paragraph text-text">{project.name}</span>
-                  {project.brands.map((brand) => (
+                  {project.brands?.map((brand) => (
                     <span key={brand} className="rounded-[6px] bg-surface-2 px-2 py-0.5 text-sm font-medium leading-tight text-text-muted">
                       {brand}
                     </span>
@@ -225,9 +232,9 @@ export function WeeklyEmail({ title }: { title: string }) {
           className={cn(onePrepStyles.islands, 'flex justify-center rounded-[8px] px-md py-lg sm:py-0 md:px-xl')}
           style={{ backgroundColor: 'var(--color-highlight-general-learning)' }}
         >
-          <div className="grid w-full max-w-[860px] grid-cols-1 gap-md sm:grid-cols-2 md:gap-xl">
+          <div className="grid w-full grid-cols-1 gap-md sm:grid-cols-2 md:w-4/5 md:max-w-[688px] md:gap-8">
             {/* Side by side, the report runs off the bottom of the panel and the plan off the top. */}
-            <div className="overflow-hidden rounded-[8px] bg-white sm:mt-xl sm:self-end sm:rounded-b-none md:mt-2xl">
+            <div className="overflow-hidden rounded-[8px] bg-white sm:mt-xl sm:self-end sm:rounded-b-none md:mt-12">
               <Image
                 src={`${ASSETS}/oneprep-email-report.webp`}
                 alt="Top of the weekly email: goal score, days until the exam, streak and a chart of last week"
@@ -238,7 +245,7 @@ export function WeeklyEmail({ title }: { title: string }) {
               />
             </div>
             {/* The art ends just under its button, so the email's white carries on a little. */}
-            <div className="overflow-hidden rounded-[8px] bg-white pb-md sm:mb-xl sm:self-start sm:rounded-t-none md:mb-2xl md:pb-xl">
+            <div className="overflow-hidden rounded-[8px] bg-white pb-md sm:mb-xl sm:self-start sm:rounded-t-none md:mb-12 md:pb-8">
               <Image
                 src={`${ASSETS}/oneprep-email-plan.webp`}
                 alt="Bottom of the weekly email: four planned study days with lessons and practice for each"

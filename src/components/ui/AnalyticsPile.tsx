@@ -66,7 +66,7 @@ function CardImage({ card }: { card: Card }) {
 
 const place = (card: Card) => ({ left: `${card.left}%`, top: `${card.top}%`, width: `${card.width}%` });
 
-/** A card that can be shoved or flung, and drifts back home. */
+/** A card that can be shoved or flung, and drifts back home. It keeps its layer while it moves. */
 function PushableCard({ card, index, className }: { card: Card; index: number; className: string }) {
   const still = Boolean(useReducedMotion());
 
@@ -80,7 +80,7 @@ function PushableCard({ card, index, className }: { card: Card; index: number; c
       dragElastic={1}
       dragTransition={{ bounceStiffness: 220, bounceDamping: 22 }}
       whileHover={still ? undefined : { scale: 1.03 }}
-      whileDrag={{ scale: 1.06, zIndex: 20 }}
+      whileDrag={{ scale: 1.06 }}
     >
       <div
         className={cn(styles.floating, className)}
