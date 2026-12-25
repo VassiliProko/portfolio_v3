@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { Alignment } from '@rive-app/react-canvas';
 import { CaseStudyCaption } from '@/src/components/ui/CaseStudyCaption';
+import { PauseButton } from '@/src/components/ui/PauseButton';
 import { ShowcaseRivePreview } from '@/src/components/ui/ShowcaseRivePreview';
 
 const COURSEWORK_RIVE_ANIMATIONS = [
@@ -23,22 +25,28 @@ const COURSEWORK_RIVE_ANIMATIONS = [
   },
 ] as const;
 
+function CourseworkRive({ src, label }: { src: string; label: string }) {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="group relative aspect-video overflow-hidden rounded-[8px] bg-[var(--color-coursework-grader-showcase-bg)]">
+      <ShowcaseRivePreview
+        riveSrc={src}
+        ariaLabel={label}
+        playbackMode="entry-loop"
+        riveAlignment={Alignment.Center}
+        paused={paused}
+      />
+      <PauseButton paused={paused} onToggle={() => setPaused((value) => !value)} label={label.toLowerCase()} />
+    </div>
+  );
+}
+
 export function DojoCourseworkRiveGrid() {
   return (
     <figure className="m-0 flex w-full flex-col gap-4 md:gap-8">
       <div className="grid w-full grid-cols-2 gap-xs md:gap-sm">
         {COURSEWORK_RIVE_ANIMATIONS.map((animation) => (
-          <div
-            key={animation.src}
-            className="aspect-video overflow-hidden rounded-[8px] bg-[var(--color-coursework-grader-showcase-bg)]"
-          >
-            <ShowcaseRivePreview
-              riveSrc={animation.src}
-              ariaLabel={animation.label}
-              playbackMode="entry-loop"
-              riveAlignment={Alignment.Center}
-            />
-          </div>
+          <CourseworkRive key={animation.src} {...animation} />
         ))}
       </div>
       <CaseStudyCaption

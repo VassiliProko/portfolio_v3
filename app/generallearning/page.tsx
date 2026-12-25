@@ -3,6 +3,7 @@ import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
 import { GeneralLearningReel } from '@/src/components/ui/GeneralLearningReel';
 import {
   BrandContext,
+  BrandMotionShowcase,
   DojoShowcase,
   JetpacksShowcase,
   ProjectHeading,
@@ -58,7 +59,7 @@ export default function GeneralLearningCaseStudyPage() {
       <OnePrepTouchpoints />
       <WeeklyEmail title="Weekly email" />
 
-      <ProjectHeading title="Designing a new mascot">
+      <ProjectHeading title="Designing a new brand">
         I led the mascot design for Jetpacks, an AI study workspace. The chicken had to read at icon size, still be expressive,
         and hold up across the logo, the product and the plans page.
       </ProjectHeading>
@@ -69,6 +70,7 @@ export default function GeneralLearningCaseStudyPage() {
         of them in Rive.
       </ProjectHeading>
       <DojoShowcase title="RevisionDojo icons" />
+      <BrandMotionShowcase title="MathsGenie and OnePrep" />
 
       <SideQuest title="Side quest" />
 

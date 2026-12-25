@@ -2,11 +2,10 @@
 
 import React from 'react';
 import { useAnimationFrame, useInView, useMotionValue, useReducedMotion } from 'motion/react';
-import { Pause, Play } from '@phosphor-icons/react';
 import { GeneralLearningStage } from '@/src/components/layout/GeneralLearningPreview';
 import { GENERAL_LEARNING_TIMING, type GeneralLearningTiming } from '@/src/components/layout/previewTiming';
+import { PauseButton } from '@/src/components/ui/PauseButton';
 import { LargeStageContext } from '@/src/components/layout/stageSize';
-import { cn } from '@/src/utils/cn';
 
 /** Jetpacks gets a longer moment than on the home page, since the reel ends on it. */
 const END = 8.2;
@@ -60,22 +59,7 @@ export function GeneralLearningReel({ title }: { title: string }) {
             <GeneralLearningStage time={time} timing={TIMING} playing={playing} />
           </LargeStageContext.Provider>
         </div>
-        {prefersReducedMotion ? null : (
-          <button
-            type="button"
-            onClick={() => setPaused((value) => !value)}
-            aria-label={paused ? 'Play showcase' : 'Pause showcase'}
-            className={cn(
-              'absolute bottom-3 left-3 z-20 flex size-8 items-center justify-center rounded-[8px] bg-surface-dark-1 text-text-inverted-1 md:bottom-4 md:left-4',
-              'opacity-0 transition-opacity duration-300 ease-out motion-reduce:transition-none',
-              // Half strength over the reel, full on the button itself.
-              'group-hover:opacity-50 hover:!opacity-100 focus-visible:!opacity-100',
-              'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline',
-            )}
-          >
-            {paused ? <Play size={16} weight="fill" aria-hidden /> : <Pause size={16} weight="fill" aria-hidden />}
-          </button>
-        )}
+        <PauseButton paused={paused} onToggle={() => setPaused((value) => !value)} label="showcase" />
       </div>
     </section>
   );

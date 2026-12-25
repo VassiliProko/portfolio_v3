@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { useReducedMotion } from 'motion/react';
 import {
@@ -49,6 +49,8 @@ type ShowcaseRivePreviewProps = {
   riveAlignment?: Alignment;
   riveOffsetY?: number;
   playbackMode?: ShowcaseRivePlaybackMode;
+  /** Freezes the animation where it is. */
+  paused?: boolean;
   className?: string;
 };
 
@@ -162,6 +164,7 @@ type ShowcaseRiveCanvasProps = {
   autoplay: boolean;
   riveAlignment: Alignment;
   isDarkMode: boolean;
+  paused: boolean;
 };
 
 const applyDarkModeInput = (rive: Rive, isDarkMode: boolean) => {
@@ -183,6 +186,7 @@ const ShowcaseRiveCanvas: React.FC<ShowcaseRiveCanvasProps> = ({
   autoplay,
   riveAlignment,
   isDarkMode,
+  paused,
 }) => {
   const playbackConfig =
     playback.target.kind === 'stateMachine'
@@ -208,6 +212,15 @@ const ShowcaseRiveCanvas: React.FC<ShowcaseRiveCanvasProps> = ({
     if (!rive) return;
     applyDarkModeInput(rive, isDarkMode);
   }, [rive, isDarkMode]);
+
+  const wasPaused = useRef(false);
+  useEffect(() => {
+    if (!rive || paused === wasPaused.current) return;
+    wasPaused.current = paused;
+    // Without names, both act on everything loaded, so a half-played entry carries on from there.
+    if (paused) rive.pause();
+    else rive.play();
+  }, [rive, paused]);
 
   useEffect(() => {
     const followUp = playback.followUpAnimation;
@@ -353,6 +366,7 @@ const ShowcaseRivePreviewContent: React.FC<ShowcaseRivePreviewProps> = ({
   riveAlignment = Alignment.BottomCenter,
   riveOffsetY = 0,
   playbackMode = 'entry-loop',
+  paused = false,
   className,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -407,6 +421,7 @@ const ShowcaseRivePreviewContent: React.FC<ShowcaseRivePreviewProps> = ({
             autoplay={!prefersReducedMotion}
             riveAlignment={riveAlignment}
             isDarkMode={theme === 'dark'}
+            paused={paused}
           />
         ) : null}
       </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
-import { BackgroundSafeVideo } from '@/src/components/ui/BackgroundSafeVideo';
+import { PausableVideo } from '@/src/components/ui/PausableVideo';
 import { CaseStudyImage } from '@/src/components/ui/CaseStudyImage';
 import { DojoBadgeGrid, DojoRankedBadgeGrid } from '@/src/components/ui/DojoBadgeGrid';
 import { DojoCourseworkRiveGrid } from '@/src/components/ui/DojoCourseworkRiveGrid';
@@ -56,17 +56,16 @@ export default function DojoIconsCaseStudyPage() {
         websiteLabel="RevisionDojo"
       >
       <figure className="m-0 w-full">
-        <div className="w-full overflow-hidden rounded-[8px]">
-          <BackgroundSafeVideo
-            className="pointer-events-none block h-auto w-full"
-            sources={[
-              { src: '/other/dojo-icons-preview-new.webm', type: 'video/webm' },
-              { src: '/other/dojo-icons-preview-new.mp4', type: 'video/mp4' },
-            ]}
-            loop
-            aria-label="RevisionDojo icons preview animation"
-          />
-        </div>
+        <PausableVideo
+          pauseLabel="icons preview"
+          className="pointer-events-none block h-auto w-full"
+          sources={[
+            { src: '/other/dojo-icons-preview-new.webm', type: 'video/webm' },
+            { src: '/other/dojo-icons-preview-new.mp4', type: 'video/mp4' },
+          ]}
+          loop
+          aria-label="RevisionDojo icons preview animation"
+        />
       </figure>
 
       <DojoIconVariantStrip />

@@ -2,30 +2,50 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useAnimationFrame, useInView, useReducedMotion } from 'motion/react';
 import { Alignment } from '@rive-app/react-canvas';
+import { PauseButton } from '@/src/components/ui/PauseButton';
 import { ShowcaseRivePreview } from '@/src/components/ui/ShowcaseRivePreview';
 import { cn } from '@/src/utils/cn';
 
 const DOJO = '/images/optimized/dojo-icons';
-const TILE_CLASS = 'relative aspect-[4/3] w-full overflow-hidden rounded-[8px]';
-const POP = { type: 'spring', stiffness: 420, damping: 18 } as const;
+export const TILE_CLASS = 'relative aspect-[4/3] w-full overflow-hidden rounded-[8px]';
 
-/** Counts up on a timer while the element is on screen. Stays at 0 for reduced motion. */
-function useTicker(ref: React.RefObject<HTMLElement | null>, intervalMs: number) {
+/** Counts up on a timer while the element is on screen and not paused. Stays at 0 for reduced motion. */
+export function useTicker(ref: React.RefObject<HTMLElement | null>, intervalMs: number, paused = false) {
   const inView = useInView(ref, { amount: 0.4 });
   const still = Boolean(useReducedMotion());
   const [tick, setTick] = React.useState(0);
 
   React.useEffect(() => {
-    if (!inView || still) return;
+    if (!inView || still || paused) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) setTick((value) => value + 1);
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [inView, still, intervalMs]);
+  }, [inView, still, intervalMs, paused]);
 
   return { tick, still };
+}
+
+/** A tile with the pause button in its corner. The animation itself is one labelled image. */
+function PausableTile({ label, pauseLabel, className, tileRef, paused, onPausedChange, children }: {
+  label: string;
+  pauseLabel: string;
+  className?: string;
+  tileRef?: React.Ref<HTMLDivElement>;
+  paused: boolean;
+  onPausedChange: (paused: boolean) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div ref={tileRef} className={cn(TILE_CLASS, 'group')}>
+      <div role="img" aria-label={label} className={cn('absolute inset-0', className)}>
+        {children}
+      </div>
+      <PauseButton paused={paused} onToggle={() => onPausedChange(!paused)} label={pauseLabel} />
+    </div>
+  );
 }
 
 /** Four icons on the RevisionDojo background, at the same spots as the home page preview. */
@@ -61,38 +81,54 @@ const ICON_POOL = [
   'exam-builder', 'databook', 'vocab-practice', 'cheatsheets', 'predicted-papers', 'textbook',
 ];
 const ICON_SLOTS = 6;
-/** Which place changes on each tick, so the swaps hop around instead of sweeping in order. */
-const SWAP_ORDER = [1, 5, 0, 4, 2, 3];
+/**
+ * The places fill a 3×2 grid like a checkerboard. The top corners and bottom middle move up, the other three
+ * move down, and the two sets take turns.
+ */
+const SWAP_GROUPS = [
+  { slots: [0, 2, 4], direction: 1 },
+  { slots: [1, 3, 5], direction: -1 },
+];
 
-/** The icon showing in a place after `tick` swaps. Each swap brings in the next icon that is not on screen. */
+/** The icon showing in a place after `tick` swaps. Each swap brings in three icons that are not on screen. */
 function iconsAt(tick: number) {
   const icons = Array.from({ length: ICON_SLOTS }, (_, slot) => slot);
+  let next = ICON_SLOTS;
   for (let swap = 0; swap < tick; swap += 1) {
-    icons[SWAP_ORDER[swap % ICON_SLOTS]] = ICON_SLOTS + swap;
+    for (const slot of SWAP_GROUPS[swap % SWAP_GROUPS.length].slots) icons[slot] = next++ % ICON_POOL.length;
   }
   return icons;
 }
 
-/** Six places that keep trading one icon at a time. */
+/** Six places that trade three icons at a time with a short slide. */
 export function DojoIconSwapTile() {
   const ref = React.useRef<HTMLDivElement>(null);
-  const { tick, still } = useTicker(ref, 1100);
+  const [paused, setPaused] = React.useState(false);
+  const { tick, still } = useTicker(ref, 1600, paused);
 
   return (
-    <div ref={ref} role="img" aria-label="RevisionDojo icons swapping in and out" className={cn(TILE_CLASS, 'flex items-center justify-center bg-surface-1')}>
+    <PausableTile
+      tileRef={ref}
+      label="RevisionDojo icons changing three at a time"
+      pauseLabel="icon animation"
+      className="flex items-center justify-center bg-surface-1"
+      paused={paused}
+      onPausedChange={setPaused}
+    >
       <div className="grid w-[72%] grid-cols-3 gap-[6%]">
         {iconsAt(tick).map((icon, slot) => {
-          const name = ICON_POOL[icon % ICON_POOL.length];
+          const name = ICON_POOL[icon];
+          const { direction } = SWAP_GROUPS.find((group) => group.slots.includes(slot))!;
           return (
             <div key={slot} className="relative aspect-square">
               <AnimatePresence initial={false}>
                 <motion.div
-                  key={icon}
+                  key={name}
                   className="absolute inset-0 overflow-hidden rounded-[22%]"
-                  initial={still ? false : { scale: 0.4, opacity: 0, rotate: -12 }}
-                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                  exit={{ scale: 0.6, opacity: 0, transition: { duration: 0.16 } }}
-                  transition={{ ...POP, opacity: { duration: 0.12 } }}
+                  initial={still ? false : { y: `${direction * 18}%`, opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  exit={{ y: `${direction * -18}%`, opacity: 0 }}
+                  transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
                 >
                   {(['light', 'dark'] as const).map((mode) => (
                     // eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size
@@ -111,80 +147,121 @@ export function DojoIconSwapTile() {
           );
         })}
       </div>
-    </div>
+    </PausableTile>
   );
 }
 
-const BADGE_FAMILIES = ['questions', 'flashcards', 'hours-studied', 'jojo'];
-const RANKS = [
-  { id: 'bronze', className: 'bg-[#d9ad95]' },
-  { id: 'silver', className: 'bg-[#c9c9d0]' },
-  { id: 'gold', className: 'bg-[#e7c754]' },
-  { id: 'purple', className: 'bg-[#d5b6ee]' },
+/** Eight badges in eight colors, none repeated. */
+const FAN_BADGES = [
+  'questions-gold',
+  'cake-day-0',
+  'upvote',
+  'flashcards-purple',
+  'hours-studied-bronze',
+  'cake-day-2',
+  'jojo-silver',
+  'cake-day-1',
 ];
+/** Each turn takes `FAN_TURN` of the `FAN_STEP` seconds; the rest is the pause on a badge. */
+const FAN_STEP = 1.56;
+const FAN_TURN = 1;
+/** Degrees between neighbors on the arc, and the arc's radius as a share of the tile's width. */
+const FAN_GAP = 23;
+const FAN_RADIUS = 66;
 
-/** One badge at a time, ranking up from bronze to purple before the next badge takes over. */
-export function DojoBadgeRankTile() {
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+
+/** Where a badge sits when it is `offset` places from the middle of the arc. */
+function fanStyle(offset: number): React.CSSProperties {
+  const distance = Math.abs(offset);
+  const angle = (offset * FAN_GAP * Math.PI) / 180;
+  const x = FAN_RADIUS * Math.sin(angle);
+  const y = FAN_RADIUS * (1 - Math.cos(angle)) - 4;
+  return {
+    transform: `translate(-50%, -50%) translate(${x}cqw, ${y}cqw) rotate(${offset * FAN_GAP}deg) scale(${1 - Math.min(distance, 3) * 0.11})`,
+    // Gone before it wraps around to the other side.
+    opacity: clamp01(3 - distance),
+    zIndex: Math.round((4 - distance) * 10),
+  };
+}
+
+/** The badge's place relative to the middle, between -4 and 4. */
+function fanOffset(index: number, position: number) {
+  const count = FAN_BADGES.length;
+  const offset = (((index - position) % count) + count) % count;
+  return offset > count / 2 ? offset - count : offset;
+}
+
+/** A hand of badges on a wide arc, turning one place at a time. */
+export function DojoBadgeFanTile() {
   const ref = React.useRef<HTMLDivElement>(null);
-  const { tick, still } = useTicker(ref, 1300);
-  const rank = tick % RANKS.length;
-  const family = BADGE_FAMILIES[Math.floor(tick / RANKS.length) % BADGE_FAMILIES.length];
+  const badges = React.useRef<(HTMLImageElement | null)[]>([]);
+  const clock = React.useRef(0);
+  const [paused, setPaused] = React.useState(false);
+  const inView = useInView(ref, { amount: 0.4 });
+  const still = Boolean(useReducedMotion());
+
+  useAnimationFrame((_, delta) => {
+    if (!inView || still || paused) return;
+    // A long gap, such as a hidden tab, shouldn't skip badges.
+    clock.current += Math.min(delta, 100) / 1000;
+    const turning = clamp01(((clock.current % FAN_STEP) - (FAN_STEP - FAN_TURN)) / FAN_TURN);
+    const position = Math.floor(clock.current / FAN_STEP) + easeInOut(turning);
+    badges.current.forEach((badge, index) => {
+      if (badge) Object.assign(badge.style, fanStyle(fanOffset(index, position)));
+    });
+  });
 
   return (
-    <div
-      ref={ref}
-      role="img"
-      aria-label="A RevisionDojo badge ranking up through bronze, silver, gold and purple"
-      className={cn(TILE_CLASS, 'flex flex-col items-center justify-center gap-[7%] bg-surface-1')}
+    <PausableTile
+      tileRef={ref}
+      label="RevisionDojo badges in eight colors turning past on an arc"
+      pauseLabel="badge animation"
+      className="isolate bg-surface-1 [container-type:inline-size]"
+      paused={paused}
+      onPausedChange={setPaused}
     >
-      <div className="relative aspect-square h-[58%]">
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={`${family}-${rank}`}
-            className="absolute inset-0"
-            // The next rank grows gently out of the middle: no spin and no overshoot.
-            initial={still ? false : { scale: 0.92, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.25 } }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size */}
-            <img
-              src={`${DOJO}/badges/badge-${family}-${RANKS[rank].id}.svg`}
-              alt=""
-              width={256}
-              height={256}
-              className="h-full w-full object-contain"
-            />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div className="flex gap-2">
-        {RANKS.map((item, index) => (
-          <span
-            key={item.id}
-            className={cn(
-              'h-2 rounded-full transition-all duration-large motion-reduce:transition-none',
-              index === rank ? 'w-8' : 'w-2',
-              index <= rank ? item.className : 'bg-surface-3 opacity-40',
-            )}
-          />
-        ))}
-      </div>
-    </div>
+      {FAN_BADGES.map((badge, index) => (
+        // eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size
+        <img
+          key={badge}
+          ref={(node) => {
+            badges.current[index] = node;
+          }}
+          src={`${DOJO}/badges/badge-${badge}.svg`}
+          alt=""
+          width={256}
+          height={256}
+          // The charcoal badge needs an edge against the dark tile.
+          className={cn(
+            'absolute left-1/2 top-1/2 h-auto w-[24cqw] rounded-full',
+            badge === 'upvote' && 'dark:shadow-[0_0_0_1px_#52525b]',
+          )}
+          style={fanStyle(fanOffset(index, 0))}
+        />
+      ))}
+    </PausableTile>
   );
 }
 
 /** The Rive files open on an empty frame, so reduced motion gets a still of the finished drawing instead. */
 export function DojoRiveTile({ file, label }: { file: string; label: string }) {
   const still = Boolean(useReducedMotion());
+  const [paused, setPaused] = React.useState(false);
 
   return (
-    <div className={cn(TILE_CLASS, 'bg-[var(--color-coursework-grader-showcase-bg)]')}>
+    <PausableTile
+      label={label}
+      pauseLabel={label.toLowerCase()}
+      className="bg-[var(--color-coursework-grader-showcase-bg)]"
+      paused={paused}
+      onPausedChange={setPaused}
+    >
       {still ? (
         <Image
           src={`/images/optimized/generallearning/${file}-still.webp`}
-          alt={label}
+          alt=""
           fill
           sizes="(max-width: 640px) 100vw, 540px"
           className="object-cover"
@@ -195,8 +272,9 @@ export function DojoRiveTile({ file, label }: { file: string; label: string }) {
           ariaLabel={label}
           playbackMode="entry-loop"
           riveAlignment={Alignment.Center}
+          paused={paused}
         />
       )}
-    </div>
+    </PausableTile>
   );
 }

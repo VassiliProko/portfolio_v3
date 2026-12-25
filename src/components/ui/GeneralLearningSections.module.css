@@ -62,8 +62,8 @@
 :global(.dark) .brandTile::before { filter: brightness(0.6); }
 
 /* Depth in the analytics pile: the middle cards sit back in the shade, the front ones lift off it. */
-.middleCard { filter: brightness(0.95) opacity(0.8) drop-shadow(0 4px 10px rgb(0 0 0 / 6%)); }
-.frontCard { filter: drop-shadow(0 14px 24px rgb(0 0 0 / 14%)); }
+.middleCard { filter: brightness(0.95) opacity(0.8); }
+.frontCard { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 6%)); }
 
 :global(.dark) .middleCard { filter: brightness(0.68); }
-:global(.dark) .frontCard { filter: brightness(0.95) drop-shadow(0 14px 24px rgb(0 0 0 / 45%)); }
+:global(.dark) .frontCard { filter: brightness(0.95) drop-shadow(0 4px 10px rgb(0 0 0 / 22%)); }

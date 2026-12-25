@@ -2,11 +2,12 @@ import React from 'react';
 import Image from 'next/image';
 import { Folder, Link } from '@phosphor-icons/react/dist/ssr';
 import {
-  DojoBadgeRankTile,
+  DojoBadgeFanTile,
   DojoIconBanner,
   DojoIconSwapTile,
   DojoRiveTile,
 } from '@/src/components/ui/DojoShowcase';
+import { MathsGenieBanner, MathsGenieGiftCardTile, OnePrepTrialTile } from '@/src/components/ui/BrandMotionTiles';
 import { JetpacksChatBoard } from '@/src/components/ui/JetpacksChatBoard';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
 import { JetpacksShowcaseLockup } from '@/src/components/ui/JetpacksShowcaseLockup';
@@ -69,8 +70,8 @@ const PROJECTS: { href: `#${string}`; name: string; brands: string[]; body: stri
     body: 'Onboarding, reminders and a weekly email to bring students back.',
   },
   {
-    href: '#designing-a-new-mascot',
-    name: 'Designing a new mascot',
+    href: '#designing-a-new-brand',
+    name: 'Designing a new brand',
     brands: ['Jetpacks'],
     body: 'A mascot, from logo to characters and motion.',
   },
@@ -276,9 +277,26 @@ export function DojoShowcase({ title }: { title: string }) {
       <DojoIconBanner />
       <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
         <DojoIconSwapTile />
-        <DojoBadgeRankTile />
+        <DojoBadgeFanTile />
         <DojoRiveTile file="icon-full-report" label="Full report animation" />
         <DojoRiveTile file="coursework-unfinished" label="Incomplete coursework animation" />
+      </div>
+    </section>
+  );
+}
+
+export function BrandMotionShowcase({ title }: { title: string }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-md pt-xl md:pt-3xl">
+      <SectionHeader as="h3" title={title}>
+        <p>For MathsGenie I animated the genie on the landing page and designed the gift cards. For OnePrep, I animated the Pro trial unlock.</p>
+      </SectionHeader>
+      <div className={cn('flex flex-col', MEDIA_GAP_CLASS)}>
+        <MathsGenieBanner />
+        <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
+          <MathsGenieGiftCardTile />
+          <OnePrepTrialTile />
+        </div>
       </div>
     </section>
   );
