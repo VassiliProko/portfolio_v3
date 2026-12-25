@@ -55,7 +55,7 @@ type JetpacksWavingAnimationProps = {
 function SpeechBubble({ text, still }: { text: string; still: boolean }) {
   return (
     <motion.div
-      className="pointer-events-none absolute bottom-[95%] right-[58%] w-max origin-bottom-right whitespace-pre rounded-[18px] bg-white px-4 py-2 text-center font-sans text-sm font-bold leading-tight text-[#18181b] md:rounded-[20px] md:text-lg md:leading-tight"
+      className="pointer-events-none absolute bottom-[95%] right-[28%] w-max lg:right-[45%] origin-bottom-right whitespace-pre rounded-[18px] bg-white px-4 py-2 text-center font-sans text-sm font-bold leading-tight text-[#18181b] md:rounded-[20px] md:text-lg md:leading-tight"
       initial={{ opacity: 0, scale: still ? 1 : 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
@@ -122,7 +122,7 @@ export function JetpacksWavingTile({ className, talks = false }: JetpacksWavingT
         className={cn(
           'relative aspect-square w-full max-w-[185px] sm:max-w-[218px] md:max-w-[252px]',
           // Leaves room for the bubble above.
-          talks && 'top-[5%]',
+          talks && 'top-[5%] max-w-[52%] sm:max-w-[62%]',
         )}
       >
         {talks ? (

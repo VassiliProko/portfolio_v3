@@ -19,32 +19,25 @@ export const DISCORD_SNOWSGIVING_IMAGE_PREVIEW: ImagePreviewItem = {
 };
 
 export const playgroundArtworks: ImagePreviewItem[] = [
+  {
+    src: '/images/optimized/home/oasis-preview.jpg',
+    name: 'macOS visual workspace',
+    description: 'A visual workspace that renders markdown files for displaying design and art inspiration',
+    width: 1920,
+    height: 1080,
+  },
   YINLIN_IMAGE_PREVIEW,
   DISCORD_SNOWSGIVING_IMAGE_PREVIEW,
   {
-    src: '/images/optimized/playground/hkustdb-merch.webp',
-    name: 'HKUST Dragon Boat',
-    description: 'HKUSTDB merch design',
-    width: 1728,
-    height: 2160,
+    src: '/images/optimized/playground/hkustdb-tee-gradient.webp',
+    name: 'HKUST Dragon Boat Tee',
+    description: 'The HKUSTDB design on a washed tee',
+    width: 2240,
+    height: 2800,
   },
   {
     src: '/images/optimized/playground/bear.webp',
     name: 'Bear',
-    description: 'Digital illustration',
-    width: 2160,
-    height: 1215,
-  },
-  {
-    src: '/images/optimized/playground/mcss-membership-card.webp',
-    name: 'MCSS Membership Card',
-    description: 'Membership card artwork for MCSS.',
-    width: 2160,
-    height: 1620,
-  },
-  {
-    src: '/images/optimized/playground/north-pole.webp',
-    name: 'North Pole',
     description: 'Digital illustration',
     width: 2160,
     height: 1215,
@@ -68,5 +61,19 @@ export const playgroundArtworks: ImagePreviewItem[] = [
         { src: '/other/heart.mp4', type: 'video/mp4' },
       ],
     },
+  },
+  {
+    src: '/images/optimized/playground/mus-website.webp',
+    name: 'MUS Website',
+    description: 'A landing page concept for MUS',
+    width: 1440,
+    height: 1042,
+  },
+  {
+    src: '/images/optimized/playground/north-pole.webp',
+    name: 'North Pole',
+    description: 'Digital illustration',
+    width: 2160,
+    height: 1215,
   },
 ];

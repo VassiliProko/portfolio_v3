@@ -44,6 +44,8 @@ const COVER = { width: 2880, height: 1620 };
 const SCREENSHOT = { width: 2400, height: 1500 };
 const COVER_SRC = '/images/optimized/home/highlight-mcss.webp';
 
+const MEMBERSHIP_CARD = { width: 2800, height: 2100 };
+
 const SITE_SCREENS = [
   { src: `${IMAGES}/site-events.webp`, alt: 'MCSS events page with a photo gallery filtered by year' },
   { src: `${IMAGES}/site-sponsors.webp`, alt: 'MCSS sponsors page showing the membership card' },
@@ -95,6 +97,14 @@ export default function MCSSCaseStudyPage() {
         {SITE_SCREENS.map((screen) => (
           <FramedScreen key={screen.src} {...screen} />
         ))}
+        <CaseStudyHeading title="Membership card" />
+        <Image
+          src={`${IMAGES}/membership-card.webp`}
+          alt="MCSS 2025 to 2026 membership card with partner club logos"
+          {...MEMBERSHIP_CARD}
+          className="h-auto w-full rounded-[8px]"
+          sizes="(max-width: 768px) 100vw, 1200px"
+        />
         <CaseStudyHeading title="Posters" />
         <PosterCarousel posters={POSTERS} />
       </CaseStudyLayout>
