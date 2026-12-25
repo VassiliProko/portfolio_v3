@@ -11,6 +11,7 @@ import {
   WeeklyEmail,
 } from '@/src/components/ui/GeneralLearningSections';
 import { OnePrepTouchpoints } from '@/src/components/ui/OnePrepTouchpoints';
+import { RetentionLeak } from '@/src/components/ui/RetentionLeak';
 
 export const metadata: Metadata = {
   title: 'General Learning',
@@ -50,9 +51,10 @@ export default function GeneralLearningCaseStudyPage() {
       <BrandContext title="Brands" />
 
       <ProjectHeading title="Bringing students back">
-        To improve retention on OnePrep, I worked on three moments that bring a student back: the launch screen, the reminder ask and
-        the weekly email.
+        Retention was one of the biggest problems I explored at OnePrep. Students only improve if they keep practicing, so I
+        explored what makes someone stay or come back. Three of those explorations stood out.
       </ProjectHeading>
+      <RetentionLeak />
       <OnePrepTouchpoints />
       <WeeklyEmail title="Weekly email" />
 
@@ -68,7 +70,7 @@ export default function GeneralLearningCaseStudyPage() {
       </ProjectHeading>
       <DojoShowcase title="RevisionDojo icons" />
 
-      <SideQuest title="Side quests" />
+      <SideQuest title="Side quest" />
 
       <Reflection title="Reflection" />
     </CaseStudyLayout>

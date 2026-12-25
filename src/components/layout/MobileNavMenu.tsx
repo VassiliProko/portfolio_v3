@@ -2,13 +2,11 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { List, X } from '@phosphor-icons/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ThemeToggle } from '@/src/components/ui/ThemeToggle';
 import { cn } from '@/src/utils/cn';
 import {
-  HOME_NAV_MOBILE_ABOUT_IMAGE,
   HOME_NAV_MOBILE_MENU_ENTER_S,
   HOME_NAV_RIGHT_ENTER_EASE,
 } from '@/src/components/ui/homeNavbarMotion';
@@ -50,6 +48,15 @@ export const MobileNavMenuToggle: React.FC<MobileNavMenuToggleProps> = ({
   );
 };
 
+/** Full-width menu row. Height is capped so the three rows never fill a short screen. */
+const MENU_ROW_CLASS = cn(
+  'type-navigation flex h-[min(4rem,20svh)] w-full items-center justify-start py-0 !text-[1.375rem] leading-none',
+  'transition-colors duration-medium ease-move motion-reduce:transition-none',
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline',
+);
+/** Everything but the current page is muted. */
+const MENU_ROW_IDLE_CLASS = 'text-text-muted hover:text-text-subtle';
+
 type MobileNavMenuPanelProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -88,48 +95,25 @@ export const MobileNavMenuPanel: React.FC<MobileNavMenuPanelProps> = ({
             'px-[var(--page-margin)] pb-[var(--page-margin)] pt-2xs',
           )}
         >
-          <div className="grid w-full grid-cols-3 gap-3">
-            <div className="aspect-square rounded-lg bg-surface-1 transition-colors delay-0 duration-large ease-move hover:bg-surface-2 hover:delay-75 motion-reduce:transition-none">
-              <ThemeToggle className="size-full py-0 hover:opacity-100" />
-            </div>
+          <div className="flex w-full flex-col">
             <Link
               href="/play"
               aria-current={isPlayPage ? 'page' : undefined}
               onClick={onClose}
-              className={cn(
-                'type-navigation flex aspect-square items-end justify-center rounded-lg pb-sm text-text',
-                isPlayPage ? 'bg-surface-2' : 'bg-surface-1',
-                'transition-colors duration-micro ease-snap hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-focus-outline',
-                'active:bg-surface-3 active:duration-0 motion-reduce:transition-none',
-              )}
+              className={cn(MENU_ROW_CLASS, isPlayPage ? 'text-text' : MENU_ROW_IDLE_CLASS)}
             >
               Play
             </Link>
             <Link
               href="/about"
               prefetch={false}
-              onClick={onClose}
               aria-current={isAboutPage ? 'page' : undefined}
-              className="group relative aspect-square min-w-0 overflow-hidden rounded-lg bg-surface-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
+              onClick={onClose}
+              className={cn(MENU_ROW_CLASS, isAboutPage ? 'text-text' : MENU_ROW_IDLE_CLASS)}
             >
-              <Image
-                src={HOME_NAV_MOBILE_ABOUT_IMAGE}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="(max-width: 786px) 33vw, 0px"
-                priority={false}
-              />
-              <div
-                className="absolute inset-0 bg-overlay-uniform opacity-100 transition-opacity delay-0 duration-large ease-move group-hover:opacity-50 group-hover:delay-75 group-focus-visible:opacity-50 group-focus-visible:delay-75 motion-reduce:transition-none"
-                aria-hidden
-              />
-              <span className="type-navigation absolute inset-x-0 bottom-0 pb-sm text-center text-footer-console-text">
-                About
-              </span>
+              About
             </Link>
-
-
+            <ThemeToggle iconSize={26} className={cn(MENU_ROW_CLASS, MENU_ROW_IDLE_CLASS, 'hover:opacity-100')} />
           </div>
         </motion.div>
       ) : null}

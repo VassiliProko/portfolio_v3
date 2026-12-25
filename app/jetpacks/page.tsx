@@ -5,9 +5,9 @@ import { CASE_STUDY_OVERVIEW_COLUMNS_CLASS } from '@/src/constants/caseStudy';
 import { JetpacksBrandFamilyBoard } from '@/src/components/ui/JetpacksBrandFamilyBoard';
 import { JetpacksLoadingAnimation } from '@/src/components/ui/JetpacksLoadingAnimation';
 import { JetpacksLogoBoard } from '@/src/components/ui/JetpacksLogoBoard';
-import { JetpacksCastBoard, JetpacksHomeBoard } from '@/src/components/ui/JetpacksMascotSections';
+import { JetpacksChatBoard } from '@/src/components/ui/JetpacksChatBoard';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
-import { JetpacksSilhouetteBoard } from '@/src/components/ui/JetpacksSilhouetteBoard';
+import { JetpacksEvolutionBoard } from '@/src/components/ui/JetpacksEvolutionBoard';
 import { JetpacksWavingAnimation } from '@/src/components/ui/JetpacksWavingAnimation';
 import { JsonLd } from '@/src/components/JsonLd';
 
@@ -108,12 +108,10 @@ export default function JetpacksCaseStudyPage() {
         }
       />
       <CaseStudyHeading title="Characters" />
-      <JetpacksSilhouetteBoard
-      />
-      <JetpacksCastBoard />
+      <JetpacksEvolutionBoard />
       <CaseStudyHeading title="In product" />
       <JetpacksWavingAnimation caption="heyyy" />
-      <JetpacksHomeBoard />
+      <JetpacksChatBoard />
       <JetpacksPlanBoard />
       </CaseStudyLayout>
     </>

@@ -135,17 +135,18 @@ export function DojoBadgeRankTile() {
       ref={ref}
       role="img"
       aria-label="A RevisionDojo badge ranking up through bronze, silver, gold and purple"
-      className={cn(TILE_CLASS, 'flex flex-col items-center justify-center gap-[7%] bg-surface-slate')}
+      className={cn(TILE_CLASS, 'flex flex-col items-center justify-center gap-[7%] bg-surface-1')}
     >
       <div className="relative aspect-square h-[58%]">
         <AnimatePresence initial={false}>
           <motion.div
             key={`${family}-${rank}`}
             className="absolute inset-0"
-            initial={still ? false : { scale: 0.7, opacity: 0, rotate: -8 }}
-            animate={{ scale: 1, opacity: 1, rotate: 0 }}
-            exit={{ scale: 1.15, opacity: 0, transition: { duration: 0.18 } }}
-            transition={{ ...POP, damping: 14, opacity: { duration: 0.12 } }}
+            // The next rank grows gently out of the middle: no spin and no overshoot.
+            initial={still ? false : { scale: 0.92, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- local SVG artwork stays crisp at every size */}
             <img

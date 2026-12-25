@@ -7,15 +7,18 @@ import {
   DojoIconSwapTile,
   DojoRiveTile,
 } from '@/src/components/ui/DojoShowcase';
-import { JetpacksCastBoard, JetpacksHomeBoard } from '@/src/components/ui/JetpacksMascotSections';
+import { JetpacksChatBoard } from '@/src/components/ui/JetpacksChatBoard';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
 import { JetpacksShowcaseLockup } from '@/src/components/ui/JetpacksShowcaseLockup';
-import { JetpacksSilhouetteBoard } from '@/src/components/ui/JetpacksSilhouetteBoard';
+import { JetpacksEvolutionBoard } from '@/src/components/ui/JetpacksEvolutionBoard';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { CaseStudyText } from '@/src/components/ui/CaseStudyText';
 import { sectionIdFromLabel } from '@/src/utils/section-id';
+import { HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS } from '@/src/components/ui/homeIntroMotion';
 import { SmoothAnchor } from '@/src/components/ui/SmoothAnchor';
+import onePrepStyles from '@/src/components/ui/OnePrepTouchpoints.module.css';
 import { cn } from '@/src/utils/cn';
+import { AnalyticsPile } from '@/src/components/ui/AnalyticsPile';
 import styles from './GeneralLearningSections.module.css';
 
 const ASSETS = '/images/optimized/generallearning';
@@ -37,7 +40,7 @@ function SectionHeader({
     <header className="flex flex-col gap-2xs">
       {Tag === 'h3' ? (
         // Sub-headings are in the text face: mono is kept for section headers.
-        <h3 id={sectionIdFromLabel(title)} className="type-subtitle m-0 scroll-mt-20 text-text">
+        <h3 id={sectionIdFromLabel(title)} className="type-subheading m-0 scroll-mt-20 text-text">
           {title}
         </h3>
       ) : (
@@ -200,100 +203,52 @@ export function BrandContext({ title }: { title: string }) {
   );
 }
 
-/** Cards pulled out of the analytics page. Position and width are shares of the 16:9 board. */
-const ANALYTICS_CARDS = [
-  { name: 'english-topics', w: 1440, h: 535, left: -7, top: 50, width: 45, rotate: 4 },
-  { name: 'totals', w: 1440, h: 186, left: 42, top: 7, width: 50, rotate: 3 },
-  { name: 'topic', w: 1440, h: 240, left: 45, top: 80, width: 46, rotate: -3 },
-  { name: 'time-share', w: 944, h: 635, left: 75, top: 33, width: 27, rotate: 6 },
-  { name: 'activity', w: 1440, h: 609, left: 27, top: 27, width: 47, rotate: -2 },
-  { name: 'days-active', w: 1008, h: 557, left: 4, top: 9, width: 22, rotate: -6 },
-  { name: 'english-accuracy', w: 1008, h: 420, left: 60, top: 60, width: 24, rotate: -5 },
-  { name: 'time-left', w: 768, h: 304, left: 25, top: 74, width: 21, rotate: -4 },
-  { name: 'goal-score', w: 358, h: 200, left: 29, top: 11, width: 11, rotate: 6 },
-  { name: 'days-until-exam', w: 358, h: 200, left: 86, top: 20, width: 11, rotate: -7 },
-];
-
-function AnalyticsPile() {
-  return (
-    <div
-      role="img"
-      aria-label="Ten separate analytics cards in a loose pile: activity, accuracy, streaks, timing, goals and weak topics"
-      className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-surface-1 md:aspect-video"
-    >
-      {/* Wider than the frame on narrow screens, so the cards stay readable and run off the sides. */}
-      <div className="absolute left-1/2 top-0 aspect-video h-full -translate-x-1/2">
-        {ANALYTICS_CARDS.map((card, index) => (
-          <div
-            key={card.name}
-            className={cn('absolute', styles.floating)}
-            style={{
-              left: `${card.left}%`,
-              top: `${card.top}%`,
-              width: `${card.width}%`,
-              animationDelay: `${index * -1.3}s`,
-              animationDuration: `${5 + (index % 4)}s`,
-            }}
-          >
-            <Image
-              src={`${ASSETS}/analytics/${card.name}.webp`}
-              alt=""
-              width={card.w}
-              height={card.h}
-              sizes="(max-width: 768px) 80vw, 540px"
-              className="block h-auto w-full"
-              style={{ rotate: `${card.rotate}deg` }}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function WeeklyEmail({ title }: { title: string }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-lg pt-xl md:pt-3xl">
-      <SectionHeader as="h3" title="Analytics">
+    <section aria-label={title} className="flex flex-col gap-md pt-xl md:pt-3xl">
+      <SectionHeader as="h3" title={title}>
         <p>
-          OnePrep already tracked a lot: accuracy, streaks, timing and weak topics. Sending all of it would have been
-          another page to study.
+          The last piece is the weekly email, which is the one reminder that arrives whether or not a student opens the app.
+          OnePrep already tracked accuracy, streaks, timing and weak topics, but sending all of it would have been another page
+          to study, not a reason to come back. I cut it to three stats, one chart and four study days. The top half looks back at
+          last week, and the bottom half turns it into a plan for the next one, so the email ends with something to do.
         </p>
       </SectionHeader>
-      <AnalyticsPile />
-      <div className="pt-md">
-        <SectionHeader as="h3" title={title}>
-          <p>
-            I cut it down to three stats, one chart and four study days. The top half looked back at last week, and the bottom half
-            turned it into a plan for the next one.
-          </p>
-        </SectionHeader>
-      </div>
+      {/* Everything there was to send, directly above what was sent. */}
       <figure className="m-0 flex flex-col gap-2xs">
+        <AnalyticsPile />
+        <figcaption className="type-paragraph text-center text-text-muted">Everything we track</figcaption>
+      </figure>
+      <figure className="m-0 mt-xl md:mt-2xl">
         <div
-          className="flex justify-center rounded-[8px] px-md py-lg md:px-xl md:py-2xl"
+          className={cn(onePrepStyles.islands, 'flex justify-center rounded-[8px] px-md py-lg sm:py-0 md:px-xl')}
           style={{ backgroundColor: 'var(--color-highlight-general-learning)' }}
         >
           <div className="grid w-full max-w-[860px] grid-cols-1 gap-md sm:grid-cols-2 md:gap-xl">
-            <Image
-              src={`${ASSETS}/oneprep-email-report.webp`}
-              alt="Top of the weekly email: goal score, days until the exam, streak and a chart of last week"
-              width={1200}
-              height={1990}
-              sizes="(max-width: 640px) 90vw, 420px"
-              className="block h-auto w-full rounded-[8px]"
-            />
-            <Image
-              src={`${ASSETS}/oneprep-email-plan.webp`}
-              alt="Bottom of the weekly email: four planned study days with lessons and practice for each"
-              width={1200}
-              height={2040}
-              sizes="(max-width: 640px) 90vw, 420px"
-              className="block h-auto w-full rounded-[8px] sm:translate-y-6"
-            />
+            {/* Side by side, the report runs off the bottom of the panel and the plan off the top. */}
+            <div className="overflow-hidden rounded-[8px] bg-white sm:mt-xl sm:self-end sm:rounded-b-none md:mt-2xl">
+              <Image
+                src={`${ASSETS}/oneprep-email-report.webp`}
+                alt="Top of the weekly email: goal score, days until the exam, streak and a chart of last week"
+                width={1200}
+                height={1990}
+                unoptimized
+                className="block h-auto w-full"
+              />
+            </div>
+            {/* The art ends just under its button, so the email's white carries on a little. */}
+            <div className="overflow-hidden rounded-[8px] bg-white pb-md sm:mb-xl sm:self-start sm:rounded-t-none md:mb-2xl md:pb-xl">
+              <Image
+                src={`${ASSETS}/oneprep-email-plan.webp`}
+                alt="Bottom of the weekly email: four planned study days with lessons and practice for each"
+                width={1200}
+                height={2040}
+                unoptimized
+                className="block h-auto w-full"
+              />
+            </div>
           </div>
         </div>
-        <figcaption className="type-label text-text-subtle">Shown with sample data</figcaption>
       </figure>
     </section>
   );
@@ -308,10 +263,9 @@ export function JetpacksShowcase({ title }: { title: string }) {
       >
         <JetpacksShowcaseLockup className="max-w-[620px]" />
       </div>
-      <JetpacksSilhouetteBoard />
-      <JetpacksCastBoard />
-      <JetpacksHomeBoard />
-      <JetpacksPlanBoard />
+      <JetpacksEvolutionBoard />
+      <JetpacksChatBoard />
+      <JetpacksPlanBoard withWavingChick />
     </section>
   );
 }
@@ -357,16 +311,16 @@ export function SideQuest({ title }: { title: string }) {
         <figcaption>
           <CaseStudyText>
             <p>
-              I showed a design engineering demo at the{' '}
+              Outside the day job, I gave a design engineering demo to a full room at the{' '}
               <a
                 href="https://www.linkedin.com/feed/update/urn:li:activity:7497843694407188499/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-sm text-inherit underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
+                className={cn(HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS, 'text-text-muted underline-offset-2 hover:underline focus-visible:underline')}
               >
                 RevisionDojo x Lovable design workshop
               </a>
-              . [TODO: what you demoed, in one sentence] [TODO: how you built it, in one sentence]
+              .
             </p>
           </CaseStudyText>
         </figcaption>

@@ -109,14 +109,12 @@
   --color-mathsgenie-showcase-bg: #ffffff;
   --color-coursework-grader-showcase-bg: #261A3B;
 
-  /* Case study: Jetpacks media boards (darker than dark-mode page bg) */
-  --color-jetpacks-media-bg: #0e0e11;
+  /* Case study: Jetpacks media boards in dark mode, same slate as the logo card */
+  --color-jetpacks-media-bg: #242424;
   /* General Learning family lockup — always black, both themes */
   --color-jetpacks-board-bg: #000000;
   --color-jetpacks-tag-bg: #ffffff;
   --color-jetpacks-tag-text: #000000;
-  /* Silhouette study — always light, both themes */
-  --color-jetpacks-silhouette-bg: #f4f4f5;
   /* Work showcase: Jetpacks logo card */
   --color-jetpacks-showcase-bg: #0e0e11;
 
@@ -185,6 +183,7 @@
   --type-title-tracking: 0;
 
   --type-subtitle-size: 20px;
+  --type-subheading-size: 16px;
   --type-subtitle-weight: 500;
   --type-subtitle-tracking: 0;
 
@@ -431,6 +430,13 @@ main:has([data-not-found]) {
   font-family: var(--font-sans);
   font-size: var(--type-subtitle-size);
   font-weight: var(--type-subtitle-weight);
+  letter-spacing: var(--type-subtitle-tracking);
+}
+
+.type-subheading {
+  font-family: var(--font-sans);
+  font-size: var(--type-subheading-size);
+  font-weight: 600;
   letter-spacing: var(--type-subtitle-tracking);
 }
 

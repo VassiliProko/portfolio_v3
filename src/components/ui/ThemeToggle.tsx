@@ -13,9 +13,13 @@ import {
 
 type ThemeToggleProps = {
   className?: string;
+  iconSize?: number;
 };
 
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
+export const ThemeToggle: React.FC<ThemeToggleProps> = ({
+  className,
+  iconSize = 24,
+}) => {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   const toggleTheme = () => {
@@ -34,9 +38,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
       )}
     >
       {theme === 'dark' ? (
-        <Sun size={24} aria-hidden />
+        <Sun size={iconSize} aria-hidden />
       ) : (
-        <Moon size={24} aria-hidden />
+        <Moon size={iconSize} aria-hidden />
       )}
     </button>
   );

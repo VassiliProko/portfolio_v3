@@ -2,58 +2,46 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useAnimate, useInView, useReducedMotion } from 'motion/react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react/dist/ssr';
+import { AnimatePresence, motion, useInView, useReducedMotion, type PanInfo } from 'motion/react';
+import { CaseStudyText } from '@/src/components/ui/CaseStudyText';
 import { FixedOnboardingFooter, SLIDES } from '@/src/components/ui/OnePrepOnboardingPreview';
 import phoneStyles from '@/src/components/ui/OnePrepOnboardingPreview.module.css';
 import { cn } from '@/src/utils/cn';
+import { sectionIdFromLabel } from '@/src/utils/section-id';
 import styles from './OnePrepTouchpoints.module.css';
 
 const ASSETS = '/images/optimized/generallearning';
 
 const SLIDE_MS = 2600;
-/** How long a notification stays before it leaves and pops in again. */
-const NOTIFICATION_MS = 4800;
-/** Centre-to-centre distance between slides, in slide widths. */
-const SLIDE_SPACING_PCT = 114;
-const SWEEP = { duration: 0.85, ease: [0.45, 0, 0.25, 1] as [number, number, number, number] };
-const STILL = { duration: 0 };
 
-const STEPS = [
-  {
-    title: 'Launch screen',
-    body: 'The first launch is where a new student decides whether to stay. I put the product’s value up front, one feature per screen, and kept sign up one tap away on all five, to cut drop-off before it could start.',
-  },
-  {
-    title: 'Reminders',
-    body: 'The prompt showed what a reminder would look like and gave a reason for it, so students knew what they were saying yes to.',
-  },
-];
+/** How long a notification stays before it leaves and pops in again, and how long it stays away. */
+const NOTIFICATION_MS = 4800;
+const NOTIFICATION_GAP_MS = 900;
+const STILL = { duration: 0 };
+const FADE = { duration: 0.6, ease: 'easeInOut' as const };
+/** A drag turns the slide once it travels this far, or is flicked this fast. */
+const SWIPE_PX = 30;
+const SWIPE_VELOCITY = 300;
 
 const wrap = (slot: number) => ((slot % SLIDES.length) + SLIDES.length) % SLIDES.length;
 
-/** Slides travelling left across the phone's screen. */
-function SlideTrack({ step, still, className }: { step: number; still: boolean; className: string }) {
-  return [-2, -1, 0, 1, 2].map((offset) => {
-    const slot = step + offset;
-    return (
-      <motion.div
-        key={slot}
-        className={className}
-        initial={false}
-        animate={{ x: `${offset * SLIDE_SPACING_PCT}%` }}
-        transition={still ? STILL : SWEEP}
-      >
-        <Image src={SLIDES[wrap(slot)].src} alt="" fill sizes="320px" draggable={false} />
-      </motion.div>
-    );
-  });
+/** Slides stacked on the phone's screen, fading from one to the next. */
+function SlideStack({ active, still, className }: { active: number; still: boolean; className: string }) {
+  return SLIDES.map((item, index) => (
+    <motion.div
+      key={item.key}
+      className={className}
+      initial={false}
+      animate={{ opacity: index === active ? 1 : 0 }}
+      transition={still ? STILL : FADE}
+    >
+      <Image src={item.src} alt="" fill sizes="320px" draggable={false} />
+    </motion.div>
+  ));
 }
 
-function Notification({ still, onArrive }: { still: boolean; onArrive: () => void }) {
-  React.useEffect(() => {
-    if (!still) onArrive();
-  }, [still, onArrive]);
-
+function Notification({ still }: { still: boolean }) {
   return (
     <motion.div
       className={styles.notification}
@@ -81,29 +69,63 @@ function Notification({ still, onArrive }: { still: boolean; onArrive: () => voi
           <strong>OnePrep</strong>
           <span>now</span>
         </div>
-        <p className={styles.notificationBody}>
-          Time for today’s practice! 5 quick questions keep your streak alive
-        </p>
+        <p className={styles.notificationBody}>Time for today’s practice! 5 quick questions keep your streak alive</p>
       </motion.div>
     </motion.div>
   );
 }
 
-/** One phone for both moments: the onboarding tour, then the reminder prompt. */
-function Phone({ moment, still }: { moment: number; still: boolean }) {
+/**
+ * The older notifications in the reminder screen art, as [top] in art pixels. They're cut from the art itself,
+ * so they match it exactly.
+ */
+const OLDER_NOTIFICATIONS = [530, 710];
+
+/** Already on screen: they sit a place higher, and slide down to make room when a new one arrives. */
+function OlderNotifications({ pushed, still }: { pushed: boolean; still: boolean }) {
+  return OLDER_NOTIFICATIONS.map((top, index) => (
+    <motion.div
+      key={top}
+      className={styles.olderNotification}
+      style={{
+        top: `${(top / 1704) * 100}%`,
+        backgroundImage: `url('${ASSETS}/oneprep-reminders-blank.webp')`,
+        backgroundPosition: `50% ${(top / (1704 - 156)) * 100}%`,
+      }}
+      initial={false}
+      // One place is 180 of the art's pixels, against a card 156 tall.
+      animate={{ y: pushed ? '0%' : '-115.4%' }}
+      transition={still ? STILL : { type: 'spring', stiffness: 260, damping: 26, delay: index * 0.06 }}
+    />
+  ));
+}
+
+/** A glass button beside the phone, so it's clear the slides can be turned. */
+function SlideArrow({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className={cn(
+        styles.glass,
+        'flex size-12 flex-none -translate-y-8 cursor-pointer items-center justify-center rounded-full p-0 text-white hover:scale-[1.18] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** A phone showing either the onboarding tour or the reminder prompt. */
+function Phone({ reminding, still }: { reminding: boolean; still: boolean }) {
   const ref = React.useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.3 });
   const [slide, setSlide] = React.useState(0);
-  const [ping, setPing] = React.useState(0);
+  const [arrived, setArrived] = React.useState(false);
   const [held, setHeld] = React.useState(false);
-  const running = inView && !held && !still;
-  const reminding = moment === 1;
-  const [phoneRef, animate] = useAnimate<HTMLDivElement>();
-
-  const buzz = React.useCallback(() => {
-    if (!phoneRef.current) return;
-    animate(phoneRef.current, { x: [0, -4, 4, -4, 4, -3, 3, -1, 0] }, { duration: 0.5, delay: 0.15, ease: 'linear' });
-  }, [animate, phoneRef]);
+  const [dragging, setDragging] = React.useState(false);
+  const running = inView && !held && !dragging && !still;
 
   React.useEffect(() => {
     if (!running || reminding) return;
@@ -112,40 +134,66 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
   }, [running, reminding, slide]);
 
   React.useEffect(() => {
-    if (!running || !reminding) return;
-    const timer = window.setTimeout(() => setPing((value) => value + 1), NOTIFICATION_MS);
+    // Only while on screen, so the first arrival is seen. Hovering keeps the current one up.
+    if (!reminding || still || !inView || (arrived && held)) return;
+    const timer = window.setTimeout(() => setArrived(!arrived), arrived ? NOTIFICATION_MS : NOTIFICATION_GAP_MS);
     return () => window.clearTimeout(timer);
-  }, [running, reminding, ping]);
+  }, [reminding, still, inView, held, arrived]);
 
-  /** The old screen goes first, then the new one comes in. */
-  const fade = (entering: boolean) => (still ? STILL : { duration: 0.3, delay: entering ? 0.25 : 0 });
+  const shown = arrived || still;
+
+  const release = (_: PointerEvent, { offset, velocity }: PanInfo) => {
+    setDragging(false);
+    if (offset.x <= -SWIPE_PX || velocity.x <= -SWIPE_VELOCITY) setSlide((value) => value + 1);
+    else if (offset.x >= SWIPE_PX || velocity.x >= SWIPE_VELOCITY) setSlide((value) => value - 1);
+  };
 
   return (
     <div
       ref={ref}
-      role="img"
-      aria-label={
-        reminding
-          ? 'OnePrep reminder prompt with a preview notification, a button to turn on reminders and a skip option'
-          : 'OnePrep onboarding carousel: practice questions, study planner, walkthroughs, analytics and AI tutor, with sign up always visible'
-      }
-      className="flex h-full w-full items-center justify-center"
+      className="flex h-full w-full items-center justify-center gap-2xs md:gap-md"
       onPointerEnter={(event) => event.pointerType !== 'touch' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
     >
-      <div className="relative aspect-[879/1832] h-[88%]">
-        {/* The phone buzzes as each notification lands. */}
-        <div ref={phoneRef} className="absolute inset-0">
-          <div className={phoneStyles.screen}>
-            <motion.div
-              className="absolute inset-0"
-              initial={false}
-              animate={{ opacity: reminding ? 0 : 1 }}
-              transition={fade(!reminding)}
-            >
+      {!reminding && (
+        <SlideArrow label="Previous screen" onClick={() => setSlide((value) => value - 1)}>
+          <CaretLeft size={24} weight="bold" aria-hidden />
+        </SlideArrow>
+      )}
+      <motion.div
+        role="img"
+        aria-label={
+          reminding
+            ? 'OnePrep reminder prompt with a preview notification, a button to turn on reminders and a skip option'
+            : 'OnePrep onboarding carousel: practice questions, study planner, walkthroughs, analytics and AI tutor, with sign up always visible'
+        }
+        className={cn(
+          'relative aspect-[879/1832] h-[88%] select-none',
+          !reminding && (dragging ? 'cursor-grabbing' : 'cursor-grab'),
+        )}
+        // Sideways drags change the slide; up and down still scrolls the page.
+        style={{ touchAction: 'pan-y' }}
+        onPanStart={reminding ? undefined : () => setDragging(true)}
+        onPanEnd={reminding ? undefined : release}
+      >
+        <div className={phoneStyles.screen}>
+          {reminding ? (
+            <>
+              <Image src={`${ASSETS}/oneprep-reminders-blank.webp`} alt="" fill sizes="320px" className="object-fill" draggable={false} />
+              {/* Inside the screen, so the notification is clipped like anything else on the phone. */}
+              <div className={styles.notificationLayer}>
+                {/* Hides the art's own older notifications, which are redrawn below so they can move. */}
+                <div className={styles.olderCover} />
+                <OlderNotifications pushed={shown} still={still} />
+                {/* Last, so it sits above the older ones as they move. */}
+                <AnimatePresence>{shown ? <Notification still={still} /> : null}</AnimatePresence>
+              </div>
+            </>
+          ) : (
+            <>
               <div className={phoneStyles.slideViewport}>
                 <div className={phoneStyles.dynamicIslandSafeArea} />
-                <SlideTrack step={slide} still={still} className={phoneStyles.figmaSlide} />
+                <SlideStack active={wrap(slide)} still={still} className={phoneStyles.figmaSlide} />
               </div>
               <div className={phoneStyles.carouselChrome}>
                 <div
@@ -159,113 +207,63 @@ function Phone({ moment, still }: { moment: number; still: boolean }) {
                 </div>
               </div>
               <FixedOnboardingFooter />
-            </motion.div>
-            <motion.div
-              className="absolute inset-0"
-              initial={false}
-              animate={{ opacity: reminding ? 1 : 0 }}
-              transition={fade(reminding)}
-            >
-              <Image src={`${ASSETS}/oneprep-reminders-blank.webp`} alt="" fill sizes="320px" className="object-fill" />
-            </motion.div>
-            {/* Inside the screen, so the notification is clipped like anything else on the phone. */}
-            <div className={styles.notificationLayer}>
-              <AnimatePresence mode="wait">
-                {reminding ? (
-                  <DelayedNotification key={ping} still={still} delayed={ping === 0} onArrive={buzz} />
-                ) : null}
-              </AnimatePresence>
-            </div>
-          </div>
-          <Image
-            src="/images/optimized/Other/iphone_case.webp"
-            alt=""
-            fill
-            sizes="330px"
-            className={phoneStyles.phoneFrame}
-            draggable={false}
-          />
+            </>
+          )}
         </div>
-      </div>
+        <Image
+          src="/images/optimized/Other/iphone_case.webp"
+          alt=""
+          fill
+          sizes="330px"
+          className={phoneStyles.phoneFrame}
+          draggable={false}
+        />
+      </motion.div>
+      {!reminding && (
+        <SlideArrow label="Next screen" onClick={() => setSlide((value) => value + 1)}>
+          <CaretRight size={24} weight="bold" aria-hidden />
+        </SlideArrow>
+      )}
     </div>
   );
 }
 
-/** The first notification waits for the reminder screen to finish sliding in. */
-function DelayedNotification({
-  still,
-  delayed,
-  onArrive,
-}: {
-  still: boolean;
-  delayed: boolean;
-  onArrive: () => void;
-}) {
-  const [shown, setShown] = React.useState(!delayed || still);
-  React.useEffect(() => {
-    if (shown) return;
-    const timer = window.setTimeout(() => setShown(true), 650);
-    return () => window.clearTimeout(timer);
-  }, [shown]);
+const MOMENTS = [
+  {
+    title: 'Launch screen',
+    body: 'A new student opens the app knowing nothing about it, and a sign-up wall asks for commitment before it gives any reason to make it. I rebuilt the first launch to show the product working: one feature per screen, each in a real walkthrough, with sign up one tap away on all five. Students see what they’d get before they’re asked to join.',
+  },
+  {
+    title: 'Reminders',
+    body: 'Once a student signs up, the next risk is that they forget to come back. A cold “Allow notifications?” gives them no reason to say yes, and it’s easy to dismiss. I added a step before the system prompt that previews a real reminder and explains why it helps, so students know what they’re agreeing to.',
+  },
+];
 
-  return shown ? <Notification still={still} onArrive={onArrive} /> : null;
-}
-
-/**
- * The first two touchpoints told by one phone. Text and phone stay put while the page scrolls, and both fade
- * from the onboarding tour to the reminder prompt halfway through the section.
- */
+/** The first two moments that bring a student back. */
 export function OnePrepTouchpoints() {
-  const sectionRef = React.useRef<HTMLElement>(null);
-  const pinnedRef = React.useRef<HTMLDivElement>(null);
-  const [moment, setMoment] = React.useState(0);
   const still = Boolean(useReducedMotion());
 
-  React.useEffect(() => {
-    const update = () => {
-      const section = sectionRef.current;
-      const pinned = pinnedRef.current;
-      if (!section || !pinned) return;
-      // How far the page has scrolled while the pair has been stuck in place.
-      const travelled = parseFloat(getComputedStyle(pinned).top) - section.getBoundingClientRect().top;
-      setMoment(travelled > (section.offsetHeight - pinned.offsetHeight) / 2 ? 1 : 0);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
   return (
-    <section ref={sectionRef} aria-label="Launch screen and reminders">
-      <div ref={pinnedRef} className="sticky top-14 flex flex-col gap-md md:top-20 md:grid md:grid-cols-[5fr_7fr] md:gap-x-16">
-        <div
-          className="h-[52svh] overflow-hidden rounded-[8px] md:col-start-2 md:row-start-1 md:h-[min(calc(100svh-7rem),720px)]"
-          style={{ backgroundColor: 'var(--color-highlight-general-learning)' }}
-        >
-          <Phone moment={moment} still={still} />
-        </div>
-        {/* Both texts share one cell, so one replaces the other where it stands. */}
-        <div className="grid content-start md:col-start-1 md:row-start-1">
-          {STEPS.map((step, index) => (
-            <div
-              key={step.title}
-              className={cn(
-                'col-start-1 row-start-1 flex flex-col gap-2xs transition-opacity duration-medium motion-reduce:transition-none',
-                moment === index ? 'opacity-100 delay-200' : 'pointer-events-none opacity-0',
-              )}
-            >
-              <h3 className="type-subtitle m-0 text-text">{step.title}</h3>
-              <p className="type-paragraph m-0 text-text">{step.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      {/* Scroll distance over which the pair stays put: the first half shows one step, the second half the other. */}
-      <div aria-hidden className="h-[90svh]" />
-    </section>
+    <div className="flex flex-col gap-2xl md:gap-3xl">
+      {MOMENTS.map((moment, index) => (
+        <section key={moment.title} aria-label={moment.title} className="flex flex-col gap-md">
+          <div className="flex flex-col gap-2xs">
+            <h3 id={sectionIdFromLabel(moment.title)} className="type-subheading m-0 scroll-mt-20 text-text">
+              {moment.title}
+            </h3>
+            <CaseStudyText>
+              <p>{moment.body}</p>
+            </CaseStudyText>
+          </div>
+          {/* As wide as the art from tablet up, so both islands frame the phone. */}
+          <div
+            className={cn(styles.islands, 'h-[52svh] rounded-[8px] md:aspect-video md:h-auto')}
+            style={{ backgroundColor: 'var(--color-highlight-general-learning)' }}
+          >
+            <Phone reminding={index === 1} still={still} />
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }
