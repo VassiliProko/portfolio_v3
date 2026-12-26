@@ -2,18 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { Check, Copy } from '@phosphor-icons/react';
+import { Check, Copy, LinkedinLogo } from '@phosphor-icons/react';
 import { trackEvent } from '@/src/utils/analytics';
 import { cn } from '@/src/utils/cn';
+import styles from '@/src/components/ui/Segments.module.css';
 
 const EMAIL = 'vassiligb12@gmail.com';
 const COPY_FEEDBACK_MS = 1400;
 
 const contactLinkClass = cn(
-  'font-mono text-base inline-flex items-center justify-center h-12 px-4',
-  'bg-footer-contact-bg text-footer-console-text',
-  'hover:bg-footer-contact-bg-hover transition-colors duration-micro ease-snap',
-  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline'
+  styles.segment,
+  styles.onDark,
+  'type-label inline-flex h-11 items-center gap-2 px-3 sm:gap-2.5 sm:px-4',
+  'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-outline'
 );
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
@@ -43,13 +44,13 @@ function CopyEmailButton() {
 
   return (
     <div className="relative z-20">
-      <button type="button" onClick={copyEmail} className={cn(contactLinkClass, 'gap-2 rounded-[48px]')}>
-        {status === 'failed' ? EMAIL : 'Email Me'}
+      <button type="button" onClick={copyEmail} className={cn(contactLinkClass, 'rounded-r-[8px]', status === 'failed' && 'normal-case')}>
         {status === 'copied' ? (
-          <Check className="shrink-0" size={20} aria-hidden />
+          <Check className={cn(styles.icon, 'shrink-0')} size={18} weight="bold" aria-hidden />
         ) : (
-          <Copy className="shrink-0" size={20} aria-hidden />
+          <Copy className={cn(styles.icon, 'shrink-0')} size={18} weight="fill" aria-hidden />
         )}
+        {status === 'failed' ? EMAIL : 'Email Me'}
       </button>
       <span className="pointer-events-none absolute inset-x-0 bottom-full mb-2 flex justify-center" aria-hidden>
         <AnimatePresence mode="popLayout">
@@ -87,7 +88,7 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-surface-dark-1 md:mt-10"
+      className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-surface-dark-1 [--color-focus-outline:#fafafa] md:mt-10"
     >
       <div className="relative z-10 flex h-2 w-full shrink-0" aria-hidden>
         <div className="flex-[3] bg-surface-dark-1" />
@@ -107,16 +108,17 @@ export function Footer() {
           />
           <div className="pointer-events-none absolute inset-0 bg-black/60" aria-hidden />
         </div>
-        <div className="relative z-10 mx-auto flex w-full max-w-[var(--page-max-width)] items-center justify-start gap-4 px-[var(--page-margin)] pb-6 pt-3 md:pb-8">
+        <div className="relative z-10 mx-auto flex w-full max-w-[var(--page-max-width)] flex-wrap items-center justify-start gap-x-4 gap-y-2 px-[var(--page-margin)] pb-6 pt-3 md:pb-8">
           <p className="shrink-0 font-mono text-base text-footer-console-text">say hi</p>
-          <div className="flex h-12 items-center gap-2">
+          <div className="flex items-center gap-0.5">
             <a
               href="https://www.linkedin.com/in/vassili-prokopenko"
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(contactLinkClass, 'relative z-10 rounded-sm')}
+              className={cn(contactLinkClass, 'relative z-10 rounded-l-[8px]')}
               onClick={() => trackEvent('linkedin_clicked')}
             >
+              <LinkedinLogo className={cn(styles.icon, 'shrink-0')} size={18} weight="fill" aria-hidden />
               LinkedIn
             </a>
             <CopyEmailButton />

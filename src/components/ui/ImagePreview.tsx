@@ -40,7 +40,7 @@ export type ImagePreviewItem = {
   height?: number;
   /** Optional narrow-viewport frame ratio for custom media that needs a taller stage. */
   mobilePreviewAspectRatio?: number;
-  /** How differently shaped custom media should fill its launch rectangle. */
+  /** How media shaped differently from its launch rectangle should fill it. */
   originFit?: 'contain' | 'cover';
   /** Unused — close control is always light. Kept for existing call sites. */
   captionTone?: 'default' | 'on-dark';
@@ -58,11 +58,34 @@ export type ImagePreviewOriginRect = {
   width: number;
   height: number;
   borderRadius: number;
+  /** Where the whole image lies, cropped parts included. Lets an off-center or zoomed crop line up exactly. */
+  imageRect?: { left: number; top: number; width: number; height: number };
+};
+
+/** The box a whole `object-cover` image would take up if nothing cropped it. */
+const getUncroppedImageRect = (image: HTMLImageElement) => {
+  const box = image.getBoundingClientRect();
+  if (!image.naturalWidth || !image.naturalHeight) return undefined;
+  const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const height = image.naturalHeight * scale;
+  const [x = 50, y = 50] = window
+    .getComputedStyle(image)
+    .objectPosition.split(' ')
+    .map((value) => Number.parseFloat(value));
+  return {
+    left: box.left + ((box.width - width) * x) / 100,
+    top: box.top + ((box.height - height) * y) / 100,
+    width,
+    height,
+  };
 };
 
 /** Capture the on-page media bounds before opening the portalled lightbox. */
 export const getImagePreviewOriginRect = (
   element: Element | null,
+  /** Pass the image too when it is zoomed, or cropped away from its center. */
+  image?: HTMLImageElement,
 ): ImagePreviewOriginRect | null => {
   if (!element) return null;
   const rect = element.getBoundingClientRect();
@@ -75,6 +98,7 @@ export const getImagePreviewOriginRect = (
     height: rect.height,
     borderRadius:
       Number.parseFloat(window.getComputedStyle(element).borderTopLeftRadius) || 0,
+    imageRect: image && getUncroppedImageRect(image),
   };
 };
 
@@ -92,6 +116,8 @@ type ImagePreviewProps = {
   /** Gallery mode — enables dots + arrow-key navigation. */
   items?: ImagePreviewItem[];
   stableGalleryFrame?: boolean;
+  /** One frame shape for every image. An image shaped differently is shown whole, over a blurred copy of itself. */
+  frameAspect?: number;
   /** Controlled index into `items`. */
   activeIndex?: number;
   onActiveIndexChange?: (index: number) => void;
@@ -114,6 +140,8 @@ const PREVIEW_STACK_GAP_PX = 10;
 const PREVIEW_CLOSE_ROW_HEIGHT_PX = 36;
 const PREVIEW_RADIUS_PX = 8;
 const PREVIEW_MIN_FRAME_HEIGHT_PX = 180;
+/** An image this close to the frame's shape just fills it. */
+const FRAME_ASPECT_TOLERANCE = 0.02;
 const PREVIEW_SWIPE_DISTANCE_PX = 48;
 const PREVIEW_SWIPE_VELOCITY_PX_PER_SECOND = 500;
 
@@ -140,6 +168,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
   item = null,
   items,
   stableGalleryFrame = false,
+  frameAspect,
   activeIndex = 0,
   onActiveIndexChange,
   open,
@@ -311,9 +340,14 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
       ? activeItem?.mobilePreviewAspectRatio ?? intrinsicAspect
       : intrinsicAspect;
 
-  const aspect = stableGalleryFrame
-    ? (viewportSize.width < PREVIEW_MOBILE_BREAKPOINT_PX ? 1 : 16 / 9)
-    : itemAspect;
+  const aspect =
+    frameAspect ??
+    (stableGalleryFrame
+      ? (viewportSize.width < PREVIEW_MOBILE_BREAKPOINT_PX ? 1 : 16 / 9)
+      : itemAspect);
+  const showsBlurredBackdrop =
+    frameAspect !== undefined &&
+    Math.abs(intrinsicAspect / frameAspect - 1) > FRAME_ASPECT_TOLERANCE;
 
   // Fit image + caption (+ carousel) + top/bottom insets inside the viewport.
   const previewInsetPx =
@@ -343,7 +377,12 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
   const frameHeightPx = aspect > 0 ? frameWidthPx / aspect : 0;
   const stackHeightPx = frameHeightPx + stackGapPx + stackChromeHeightPx;
   const frameLeftPx = (viewportSize.width - frameWidthPx) / 2;
-  const frameTopPx = (viewportSize.height - stackHeightPx) / 2;
+  // The stack is centered, or starts at the inset when it is taller than the viewport.
+  // The frame sits below its close row.
+  const frameTopPx =
+    Math.max((viewportSize.height - stackHeightPx) / 2, previewInsetPx) +
+    PREVIEW_CLOSE_ROW_HEIGHT_PX +
+    PREVIEW_STACK_GAP_PX;
   const hasOriginTransition = Boolean(
     !prefersReducedMotion &&
       originRect &&
@@ -351,36 +390,52 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
       frameHeightPx > 0,
   );
   const useOriginMaskMorph = Boolean(
-    hasOriginTransition && originRect && media && activeItem?.originFit,
+    hasOriginTransition && originRect && activeItem?.originFit,
   );
+  // Over a blurred backdrop, the image itself is what has to line up with its origin, not the whole frame.
+  const shownWidthPx = showsBlurredBackdrop
+    ? Math.min(frameWidthPx, frameHeightPx * intrinsicAspect)
+    : frameWidthPx;
+  const shownHeightPx = showsBlurredBackdrop
+    ? shownWidthPx / intrinsicAspect
+    : frameHeightPx;
+  // The image's own box when known, otherwise the launch rectangle.
+  const originImageRect = originRect ? originRect.imageRect ?? originRect : null;
   const originScaleX =
-    hasOriginTransition && originRect ? originRect.width / frameWidthPx : 1;
+    hasOriginTransition && originImageRect ? originImageRect.width / shownWidthPx : 1;
   const originScaleY =
-    hasOriginTransition && originRect ? originRect.height / frameHeightPx : 1;
+    hasOriginTransition && originImageRect ? originImageRect.height / shownHeightPx : 1;
   const fittedOriginScale =
     activeItem?.originFit === 'cover'
       ? Math.max(originScaleX, originScaleY)
       : Math.min(originScaleX, originScaleY);
+  const originCenterX = originImageRect ? originImageRect.left + originImageRect.width / 2 : 0;
+  const originCenterY = originImageRect ? originImageRect.top + originImageRect.height / 2 : 0;
   // Keep the same clip-path grammar at both ends so the crop and corner radius
   // interpolate continuously instead of the browser swapping the final shape.
   const finalFrameClipPath = `inset(0px 0px 0px 0px round ${PREVIEW_RADIUS_PX}px)`;
-  const originClipX = originRect
-    ? Math.max(0, (frameWidthPx - originRect.width / fittedOriginScale) / 2)
-    : 0;
-  const originClipY = originRect
-    ? Math.max(0, (frameHeightPx - originRect.height / fittedOriginScale) / 2)
-    : 0;
+  // How far each frame edge reaches past the launch rectangle, in the frame's own unscaled pixels.
+  const clipEdge = (frameSizePx: number, distancePx: number) =>
+    Math.max(0, frameSizePx / 2 - distancePx / fittedOriginScale);
+  const originClip = originRect
+    ? [
+        clipEdge(frameHeightPx, originCenterY - originRect.top),
+        clipEdge(frameWidthPx, originRect.left + originRect.width - originCenterX),
+        clipEdge(frameHeightPx, originRect.top + originRect.height - originCenterY),
+        clipEdge(frameWidthPx, originCenterX - originRect.left),
+      ]
+    : [];
   const originFrameClipPath = originRect
-    ? `inset(${originClipY}px ${originClipX}px ${originClipY}px ${originClipX}px round ${originRect.borderRadius / fittedOriginScale}px)`
+    ? `inset(${originClip.map((edge) => `${edge}px`).join(' ')} round ${originRect.borderRadius / fittedOriginScale}px)`
     : finalFrameClipPath;
   const frameInitial =
     hasOriginTransition && originRect
       ? {
           x:
-            originRect.left + originRect.width / 2 -
+            originCenterX -
             (frameLeftPx + frameWidthPx / 2),
           y:
-            originRect.top + originRect.height / 2 -
+            originCenterY -
             (frameTopPx + frameHeightPx / 2),
           ...(useOriginMaskMorph
             ? {
@@ -392,7 +447,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
       : prefersReducedMotion
         ? false
         : { opacity: 0, scale: 0.96 };
-  const mediaInitial = useOriginMaskMorph
+  const mediaInitial = useOriginMaskMorph && media
     ? {
         opacity: 1,
         x: 0,
@@ -544,7 +599,7 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                 }}
               >
                 <AnimatePresence
-                  initial={useOriginMaskMorph}
+                  initial={useOriginMaskMorph && Boolean(media)}
                   custom={direction}
                   mode="sync"
                 >
@@ -595,14 +650,32 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                         riveAlignment={activeItem.rive.alignment}
                       />
                     ) : (
-                      <Image
-                        src={activeItem.src}
-                        alt={activeItem.alt ?? activeItem.description ?? activeItem.name}
-                        fill
-                        className={cn('pointer-events-none select-none', stableGalleryFrame ? 'object-contain' : 'object-cover')}
-                        sizes={`(max-width: 768px) 100vw, min(100vw, ${PREVIEW_MAX_WIDTH_PX}px)`}
-                        priority
-                      />
+                      <>
+                        {showsBlurredBackdrop ? (
+                          <Image
+                            src={activeItem.src}
+                            alt=""
+                            aria-hidden
+                            fill
+                            className="pointer-events-none scale-125 select-none object-cover opacity-70 blur-2xl"
+                            sizes="128px"
+                            priority
+                          />
+                        ) : null}
+                        <Image
+                          src={activeItem.src}
+                          alt={activeItem.alt ?? activeItem.description ?? activeItem.name}
+                          fill
+                          className={cn(
+                            'pointer-events-none select-none',
+                            showsBlurredBackdrop || (stableGalleryFrame && frameAspect === undefined)
+                              ? 'object-contain'
+                              : 'object-cover',
+                          )}
+                          sizes={`(max-width: 768px) 100vw, min(100vw, ${PREVIEW_MAX_WIDTH_PX}px)`}
+                          priority
+                        />
+                      </>
                     )}
                   </motion.div>
                 </AnimatePresence>

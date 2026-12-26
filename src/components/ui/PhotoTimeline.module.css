@@ -1,0 +1,173 @@
+.root {
+  container-type: inline-size;
+}
+
+.frame {
+  position: relative;
+  height: 100cqw;
+}
+
+@media (min-width: 640px) {
+  .frame {
+    height: 54cqw;
+  }
+}
+
+/* The next photo blends in over the last one, which stays solid underneath until it's covered. */
+.photo {
+  opacity: 0;
+  transition: opacity 0s 0.5s;
+}
+
+.photo[data-active] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.track {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  /* Sideways drags are ours; up and down still scrolls the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.track[data-dragging],
+.track[data-dragging] .clip {
+  cursor: grabbing;
+}
+
+.timeline {
+  position: absolute;
+  /* Puts the pause button as far from the corner as on the site's animations. */
+  inset: auto 12px 6px;
+  display: flex;
+  /* Taller than what shows, so the bars and the button are easy to hit. */
+  height: 44px;
+}
+
+@media (min-width: 768px) {
+  .timeline {
+    inset: auto 16px 10px;
+  }
+}
+
+.playback {
+  align-self: center;
+  margin-right: 12px;
+}
+
+.playback::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+/* The visible part of a photo's button: a thin gray line, until its photo is up. */
+.bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(212 212 216 / 60%);
+  transition:
+    height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bar img {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* Shows what a click would go to. */
+@media (hover: hover) {
+  .clip:hover .bar {
+    height: 7px;
+  }
+}
+
+.clip[aria-current] .bar {
+  height: 14px;
+  border-radius: 3px;
+}
+
+.clip[aria-current] .bar img {
+  opacity: 1;
+}
+
+.clip {
+  display: flex;
+  align-items: center;
+  /* The gaps between bars belong to the buttons, so the pointer never falls between two. */
+  padding: 0 1.5px;
+}
+
+/* Keeps the controls readable on light photos. */
+.timeline::before {
+  content: '';
+  position: absolute;
+  inset: -72px -16px -10px;
+  background: linear-gradient(to top, rgb(0 0 0 / 70%), rgb(0 0 0 / 45%) 40%, transparent);
+  pointer-events: none;
+}
+
+.timeline > * {
+  position: relative;
+}
+
+/* With a mouse, the controls show on hover, like a video player's. They stay while paused. */
+@media (hover: hover) {
+  .timeline {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .frame:hover .timeline,
+  .frame:has(:focus-visible) .timeline,
+  .frame:has([data-dragging]) .timeline,
+  .root[data-stopped] .timeline {
+    opacity: 1;
+  }
+}
+
+/* The photo would cover an ordinary outline. */
+.clip:focus-visible .bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-focus-outline);
+  border-radius: inherit;
+}
+
+/* One line for the whole track, so it glides from section to section. Its position is a share of its width. */
+.playhead {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.playhead::before {
+  content: '';
+  width: 2px;
+  height: 18px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline,
+  .photo,
+  .photo[data-active],
+  .bar,
+  .bar img {
+    transition: none;
+  }
+}

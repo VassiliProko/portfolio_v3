@@ -1,23 +1,14 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
+import { CASE_STUDY_TITLES, CaseStudyCrumbs, CaseStudyWorkCrumb } from '@/src/components/layout/CaseStudyCrumbs';
 import { ThemeToggle } from '@/src/components/ui/ThemeToggle';
-import { MobileNavMenuPanel, MobileNavMenuToggle } from '@/src/components/layout/MobileNavMenu';
 import { useHomeEnterAnimation } from '@/src/contexts/HomeEnterAnimationContext';
 import {
-  HOME_NAV_ABOUT_PROFILE_DELAY_S,
-  HOME_NAV_ABOUT_PROFILE_ENTER_FROM_ROTATE,
-  HOME_NAV_ABOUT_PROFILE_ENTER_FROM_X,
-  HOME_NAV_ABOUT_PROFILE_ENTER_S,
-  HOME_NAV_ABOUT_PROFILE_OFFSET_X,
-  HOME_NAV_ABOUT_PROFILE_ROTATE,
-  HOME_NAV_ABOUT_PROFILE_SIZE_MULTIPLIER,
-  HOME_NAV_ABOUT_PROFILE_SRC,
-  HOME_NAV_ABOUT_PROFILE_TOP_GAP_PX,
   HOME_NAV_LOGO_PECK_EASE,
   HOME_NAV_LOGO_PECK_PEAK_AT,
   HOME_NAV_LOGO_PECK_REPEAT_DELAY_MS,
@@ -32,7 +23,7 @@ import {
 
 export const HomeNavbar: React.FC = () => {
   const pathname = usePathname();
-  const isAboutPage = pathname === '/about';
+  const caseStudyTitle = CASE_STUDY_TITLES[pathname];
   const { enableNavbarEnter, duckIntroActive, notifyNavbarPeak } = useHomeEnterAnimation();
   const prefersReducedMotion = useReducedMotion();
   const enterCompleteRef = useRef(!enableNavbarEnter);
@@ -40,94 +31,9 @@ export const HomeNavbar: React.FC = () => {
   const peckLoopRunningRef = useRef(false);
   const schedulePeckCycleRef = useRef<(() => void) | null>(null);
   const peckRepeatTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const aboutLinkRef = useRef<HTMLAnchorElement>(null);
-  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
-  const mobileMenuPanelRef = useRef<HTMLDivElement>(null);
-  const [aboutProfileRequested, setAboutProfileRequested] = useState(false);
-  const [isAboutHovering, setIsAboutHovering] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [menuPathname, setMenuPathname] = useState(pathname);
-  const [aboutLinkWidthPx, setAboutLinkWidthPx] = useState(0);
-  const showAboutProfile = !isAboutPage && isAboutHovering;
-
-  if (pathname !== menuPathname) {
-    setMenuPathname(pathname);
-    if (mobileMenuOpen) {
-      setMobileMenuOpen(false);
-    }
-  }
   const navControls = useAnimationControls();
   const peckControls = useAnimationControls();
-  const aboutProfileSizePx =
-    aboutLinkWidthPx > 0
-      ? Math.round(aboutLinkWidthPx * HOME_NAV_ABOUT_PROFILE_SIZE_MULTIPLIER)
-      : 0;
-
   const shouldEnterFromTop = enableNavbarEnter && !duckIntroActive;
-
-  useLayoutEffect(() => {
-    const aboutLink = aboutLinkRef.current;
-    if (!aboutLink) {
-      return;
-    }
-
-    const updateWidth = () => {
-      setAboutLinkWidthPx(aboutLink.offsetWidth);
-    };
-
-    updateWidth();
-
-    const resizeObserver = new ResizeObserver(updateWidth);
-    resizeObserver.observe(aboutLink);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, []);
-
-  const aboutProfileTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : {
-        duration: HOME_NAV_ABOUT_PROFILE_ENTER_S,
-        ease: HOME_NAV_RIGHT_ENTER_EASE,
-        delay: showAboutProfile ? HOME_NAV_ABOUT_PROFILE_DELAY_S : 0,
-      };
-
-  useEffect(() => {
-    if (!mobileMenuOpen) {
-      return;
-    }
-
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) {
-        return;
-      }
-
-      if (
-        mobileMenuPanelRef.current?.contains(target) ||
-        mobileMenuToggleRef.current?.contains(target)
-      ) {
-        return;
-      }
-
-      setMobileMenuOpen(false);
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
-      }
-    };
-
-    window.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!shouldEnterFromTop) {
@@ -269,109 +175,58 @@ export const HomeNavbar: React.FC = () => {
             : false
         }
       >
-        <Link
-          href="/"
-          prefetch={false}
-          onClick={handleHomeClick}
-          onMouseEnter={handleHomeMouseEnter}
-          onMouseLeave={handleHomeMouseLeave}
-          className="flex items-center gap-3 py-3 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
-          aria-label="Home"
-        >
-          <span className="relative block h-9 w-9 shrink-0" aria-hidden>
-            <motion.span
-              className="relative block h-full w-full origin-[35%_78%]"
-              animate={peckControls}
-              initial={{ x: 0, y: 0, rotate: 0 }}
-            >
-              <Image
-                src="/logo.svg"
-                alt=""
-                fill
-                className="object-contain"
-                priority
-                aria-hidden
-              />
-            </motion.span>
-          </span>
-          <span className="font-sans text-base font-bold uppercase tracking-[0.15em] text-name-gradient">
-            Vassili Prokopenko
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-3">
-          <div className="hidden min-[787px]:flex min-[787px]:items-center min-[787px]:gap-5">
-            <ThemeToggle />
-            <Link href="/play" aria-current={pathname === '/play' ? 'page' : undefined}
-              className="type-navigation block py-3 text-text focus-visible:outline-focus-outline">
-              Play
-            </Link>
-            <div
-              className="relative overflow-visible"
-              onMouseEnter={() => {
-                if (!isAboutPage) {
-                  setAboutProfileRequested(true);
-                  setIsAboutHovering(true);
-                }
-              }}
-              onMouseLeave={() => setIsAboutHovering(false)}
-            >
-              <Link
-                ref={aboutLinkRef}
-                href="/about"
-                prefetch={false}
-                aria-current={isAboutPage ? 'page' : undefined}
-                className="type-navigation block py-3 text-text transition-colors duration-micro ease-snap focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
-              >
-                About
-              </Link>
-
-              {!isAboutPage && aboutProfileSizePx > 0 ? (
-                <motion.div
-                  className="pointer-events-none absolute left-0 top-full z-50 w-max overflow-visible"
-                  style={{ paddingTop: HOME_NAV_ABOUT_PROFILE_TOP_GAP_PX }}
-                  initial={false}
-                animate={{
-                  opacity: showAboutProfile ? 1 : 0,
-                  x: showAboutProfile
-                    ? HOME_NAV_ABOUT_PROFILE_OFFSET_X
-                    : HOME_NAV_ABOUT_PROFILE_ENTER_FROM_X,
-                  rotate: showAboutProfile
-                    ? HOME_NAV_ABOUT_PROFILE_ROTATE
-                    : HOME_NAV_ABOUT_PROFILE_ENTER_FROM_ROTATE,
-                }}
-                transition={aboutProfileTransition}
-                aria-hidden={!showAboutProfile}
+        <div className="flex min-w-0 items-center gap-2">
+          <Link
+            href="/"
+            prefetch={false}
+            onClick={handleHomeClick}
+            onMouseEnter={handleHomeMouseEnter}
+            onMouseLeave={handleHomeMouseLeave}
+            className="group/home shrink-0 py-3 focus:outline-none"
+            aria-label={caseStudyTitle ? 'Back to work' : 'Home'}
+          >
+            {/* The ring hugs the logo, not the taller hit area. */}
+            <span className="relative flex items-center rounded-md group-focus-visible/home:outline group-focus-visible/home:outline-2 group-focus-visible/home:outline-offset-2 group-focus-visible/home:outline-focus-outline">
+              <span className="relative block h-9 w-9 shrink-0" aria-hidden>
+                <motion.span
+                  className="relative block h-full w-full origin-[35%_78%]"
+                  animate={peckControls}
+                  initial={{ x: 0, y: 0, rotate: 0 }}
                 >
                   <Image
-                    src={aboutProfileRequested ? HOME_NAV_ABOUT_PROFILE_SRC : "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}
+                    src="/logo.svg"
                     alt=""
-                    width={aboutProfileSizePx}
-                    height={aboutProfileSizePx}
-                    className="aspect-square block max-w-none rounded-lg object-cover object-center shadow-about-profile-stamp"
-                    sizes={`${aboutProfileSizePx}px`}
+                    fill
+                    className="object-contain"
+                    priority
+                    aria-hidden
                   />
-                </motion.div>
-              ) : null}
-            </div>
-          </div>
-
-          <MobileNavMenuToggle
-            isOpen={mobileMenuOpen}
-            onToggle={() => setMobileMenuOpen((open) => !open)}
-            buttonRef={mobileMenuToggleRef}
-            className="min-[787px]:hidden"
-          />
+                </motion.span>
+              </span>
+              {/* On a case study the name folds into the duck, making room for the breadcrumb. */}
+              <motion.span
+                className="block overflow-hidden whitespace-nowrap"
+                aria-hidden={Boolean(caseStudyTitle)}
+                initial={false}
+                animate={caseStudyTitle ? { width: 0, opacity: 0 } : { width: 'auto', opacity: 1 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { duration: 0.45, delay: caseStudyTitle ? 0 : 0.12, ease: HOME_NAV_RIGHT_ENTER_EASE }
+                }
+              >
+                <span className="block pl-3 font-sans text-base font-bold uppercase tracking-[0.15em] text-name-gradient">
+                  Vassili Prokopenko
+                </span>
+              </motion.span>
+              <CaseStudyWorkCrumb show={Boolean(caseStudyTitle)} />
+            </span>
+          </Link>
+          <CaseStudyCrumbs title={caseStudyTitle} />
         </div>
-      </motion.div>
 
-      <MobileNavMenuPanel
-        isOpen={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        isAboutPage={isAboutPage}
-        isPlayPage={pathname === '/play'}
-        panelRef={mobileMenuPanelRef}
-      />
+        <ThemeToggle className="-mr-3" />
+      </motion.div>
     </div>
   );
 };

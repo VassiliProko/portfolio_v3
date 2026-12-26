@@ -13,13 +13,9 @@ import {
 
 type ThemeToggleProps = {
   className?: string;
-  iconSize?: number;
 };
 
-export const ThemeToggle: React.FC<ThemeToggleProps> = ({
-  className,
-  iconSize = 24,
-}) => {
+export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   const toggleTheme = () => {
@@ -33,14 +29,14 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       className={cn(
-        'flex items-center justify-center py-3 text-text opacity-100 transition-opacity duration-medium ease-move hover:opacity-60 motion-reduce:transition-none focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline',
+        'theme-toggle flex items-center justify-center size-11 rounded-xl text-[var(--color-text-subtle)] transition-colors duration-medium ease-move hover:text-[var(--color-text)] motion-reduce:transition-none focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-focus-outline',
         className,
       )}
     >
       {theme === 'dark' ? (
-        <Sun size={iconSize} aria-hidden />
+        <Sun size={20} weight="fill" aria-hidden />
       ) : (
-        <Moon size={iconSize} aria-hidden />
+        <Moon size={20} weight="fill" aria-hidden />
       )}
     </button>
   );

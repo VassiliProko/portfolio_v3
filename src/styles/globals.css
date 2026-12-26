@@ -45,7 +45,7 @@
   --color-disabled-opacity: 0.4;
 
   /* Focus */
-  --color-focus-outline: var(--color-primary-base);
+  --color-focus-outline: var(--color-text);
   --color-focus-input-border: #D94030;
   --color-focus-input-ring: rgba(217, 64, 48, 0.2);
 
@@ -366,6 +366,11 @@ nav {
     transition-property: background-color, color, border-color, outline-color, fill, stroke, box-shadow !important;
     transition-duration: var(--motion-large) !important;
     transition-timing-function: var(--motion-easing-move) !important;
+  }
+
+  /* The icon inherits the button's color as it fades. A fade of its own would trail behind, then snap. */
+  html.theme-transition .theme-toggle * {
+    transition-property: none !important;
   }
 }
 

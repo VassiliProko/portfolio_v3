@@ -4,6 +4,7 @@ import '@/src/styles/globals.css';
 import { ConditionalNav } from '@/src/components/layout/ConditionalNav';
 import { Footer } from '@/src/components/layout/Footer';
 import { MainContentShell } from '@/src/components/layout/MainContentShell';
+import { TabPagesIntro } from '@/src/components/layout/TabPagesIntro';
 import { ThemeProvider } from '@/src/components/ThemeProvider';
 import { ThemeScript } from '@/src/components/ThemeScript';
 import { HomeEnterAnimationProvider } from '@/src/contexts/HomeEnterAnimationContext';
@@ -120,6 +121,7 @@ export default function RootLayout({
           <HomeEnterAnimationProvider>
             <ConditionalNav />
             <MainContentShell>
+              <TabPagesIntro />
               <div className="flex-1">{children}</div>
               <Footer />
             </MainContentShell>

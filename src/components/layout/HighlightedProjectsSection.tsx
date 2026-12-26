@@ -102,8 +102,9 @@ export const ProjectCard: React.FC<{ project: HighlightedProject; priority: bool
     </>
   );
 
+  // The ring sits on the edge of the tinted surface.
   const className =
-    'group relative isolate flex h-full w-full flex-col gap-3 rounded-lg focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline';
+    'group relative isolate flex h-full w-full flex-col gap-3 rounded-lg focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[10px] focus-visible:outline-focus-outline';
 
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={className} {...previewHandlers}>

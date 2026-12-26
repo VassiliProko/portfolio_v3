@@ -53,7 +53,7 @@ export const colors = {
 
   // Focus Indicator
   focus: {
-    outline: '#27E5EF', // primary.base
+    outline: 'var(--color-text)', // foreground, so it flips with the theme
     'input-border': '#D94030',
     'input-ring': 'rgba(217, 64, 48, 0.2)',
   },

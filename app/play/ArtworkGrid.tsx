@@ -10,15 +10,16 @@ import {
   type ImagePreviewOriginRect,
 } from '@/src/components/ui/ImagePreview';
 import { PopdownReveal, useMountPopdownReveal } from '@/src/components/ui/PopdownReveal';
-import { PageIntro, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
 import { playgroundArtworks } from '@/src/constants/playground';
 import { cn } from '@/src/utils/cn';
 
-const tileClass = 'overflow-hidden rounded-lg bg-surface-1';
+// The tile clips its button, so it carries the focus ring for it.
+const tileClass =
+  'overflow-hidden rounded-lg bg-surface-1 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-outline';
 
 /* Six columns from sm up, one below. A row is sized so that 3 columns by 4 rows comes out 16:9. */
 const bentoClass =
-  'flex flex-col gap-4 sm:grid sm:grid-cols-6 sm:[--bento-gap:1rem] sm:auto-rows-[calc((((100cqw-5*var(--bento-gap))/2+2*var(--bento-gap))*0.5625-3*var(--bento-gap))/4)] lg:gap-6 lg:[--bento-gap:1.5rem]';
+  'flex flex-col gap-2 sm:grid sm:grid-cols-6 sm:[--bento-gap:0.5rem] sm:auto-rows-[calc((((100cqw-5*var(--bento-gap))/2+2*var(--bento-gap))*0.5625-3*var(--bento-gap))/4)] lg:gap-3 lg:[--bento-gap:0.75rem]';
 
 /** Shorter than POPDOWN_REVEAL_STAGGER_MS, so the last tile isn't waiting a second to appear. */
 const TILE_STAGGER_MS = 35;
@@ -49,10 +50,8 @@ export default function ArtworkGrid() {
 
   return (
     <>
-      <PageIntro label="PLAYGROUND" reveal={revealed}>
-        <h1 className={PAGE_INTRO_TEXT_CLASS}>Creating with curiosity</h1>
-      </PageIntro>
-      <section aria-label="Artwork" className="pb-12 pt-2 [container-type:inline-size] md:pb-20 md:pt-4">
+      <h1 className="sr-only">Play</h1>
+      <section aria-label="Artwork" className="pb-12 pt-2 [container-type:inline-size] md:pb-20">
         <div className={bentoClass}>
           {playgroundArtworks.map((artwork, index) => (
             <PopdownReveal key={artwork.src} reveal={revealed} delayMs={index * TILE_STAGGER_MS}
@@ -60,7 +59,7 @@ export default function ArtworkGrid() {
               <HoverSurface hoverTitle={artwork.name} className={cn(tileClass, 'sm:h-full')}>
                 <button
                   type="button"
-                  className="block w-full cursor-zoom-in focus-visible:outline-offset-[-3px] focus-visible:outline-focus-outline sm:h-full"
+                  className="block w-full cursor-zoom-in focus:outline-none sm:h-full"
                   aria-label={`Preview ${artwork.name}`}
                   onClick={(event) => {
                     setOriginRect(getImagePreviewOriginRect(event.currentTarget.querySelector('img, video')));

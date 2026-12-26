@@ -1,39 +1,20 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import type { BlurTextSegment } from '@/src/components/ui/BlurText';
 import { HOME_INTRO_HEADLINE_SEGMENTS } from '@/src/components/ui/HomeIntroHeadlineWords';
+import { LinkPreview } from '@/src/components/ui/LinkPreview';
+import { PillNav } from '@/src/components/ui/PillNav';
 import { useHomeEnterAnimation } from '@/src/contexts/HomeEnterAnimationContext';
 
+import { cn } from '@/src/utils/cn';
 import { PAGE_INTRO_CLASS, PAGE_INTRO_LABEL_CLASS, PAGE_INTRO_TEXT_CLASS } from '@/src/components/ui/PageIntro';
-import { HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS } from '@/src/components/ui/homeIntroMotion';
 
 const INTRO_TEXT_CLASS = PAGE_INTRO_TEXT_CLASS;
-
-const GENERAL_LEARNING_HREF = 'https://www.generallearning.com/';
-
-type HomeIntroSectionProps = {
-  onHeadlineComplete?: () => void;
-  onSubtitleRevealComplete?: () => void;
-  /** Shared mount reveal for return-visit popdown (synced with showcase) */
-  returnReveal?: boolean;
-};
-
-const IntroSubtitleLink: React.FC<{
-  href: string;
-  children: React.ReactNode;
-}> = ({ href, children }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label={`${children}. Opens in a new tab.`}
-    className={`${HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS} text-text-muted underline-offset-2 hover:underline focus-visible:underline`}
-  >
-    {children}
-  </a>
-);
+/** On large screens, as wide as the first of the two 24px-spaced card columns on Home and Play. */
+const FIRST_COLUMN_CLASS = 'lg:max-w-[calc(50%-12px)]';
 
 const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[] }> = ({ segments }) => (
   <p className={INTRO_TEXT_CLASS}>
@@ -56,31 +37,39 @@ const StaticIntroHeadline: React.FC<{ segments: readonly BlurTextSegment[] }> = 
 const IntroSubtitle: React.FC = () => (
   <>
     {'Currently studying analytics at '}
-    <IntroSubtitleLink href="https://www.mcgill.ca/">
-      McGill University
-    </IntroSubtitleLink>
+    <LinkPreview
+      href="https://www.mcgill.ca/"
+      name="McGill University"
+      logoSrc="/images/optimized/about/education-mcgill.svg"
+      imageSrc="/images/optimized/about/mcgill.jpg"
+      site="mcgill.ca"
+      text="where I frolick and larp"
+    />
     {', previously designing at '}
-    <IntroSubtitleLink href={GENERAL_LEARNING_HREF}>
-      General Learning
-    </IntroSubtitleLink>
+    <LinkPreview
+      href="https://www.generallearning.com/"
+      name="General Learning"
+      logoSrc="/images/optimized/about/experience-general-learning.png"
+      imageSrc="/images/optimized/home/highlight-general-learning-v3.webp"
+      site="generallearning.com"
+      text="a cool edtech startup"
+    />
     {' (YC F24).'}
   </>
 );
 
-export const HomeIntroSection: React.FC<HomeIntroSectionProps> = ({
-  onHeadlineComplete,
-  onSubtitleRevealComplete,
-  returnReveal = true,
-}) => {
+/** Label, headline, bio and tabs at the top of the home, Play and About pages. */
+export const HomeIntroSection: React.FC = () => {
+  const isHome = usePathname() === '/';
   const prefersReducedMotion = useReducedMotion();
   const { introBlurReady, isReturnHomeVisit } = useHomeEnterAnimation();
-  const reveal = isReturnHomeVisit ? returnReveal : introBlurReady;
+  const reveal = isReturnHomeVisit || introBlurReady;
   const enterBlur = prefersReducedMotion || isReturnHomeVisit ? 'blur(0px)' : 'blur(6px)';
-  const completedRef = useRef(false);
 
   return (
     <motion.div
-      className={PAGE_INTRO_CLASS}
+      // Above the page below, which the link cards hang over.
+      className={cn(PAGE_INTRO_CLASS, FIRST_COLUMN_CLASS, 'z-20')}
       aria-label="Introduction"
       initial={{
         opacity: prefersReducedMotion ? 1 : 0,
@@ -96,22 +85,20 @@ export const HomeIntroSection: React.FC<HomeIntroSectionProps> = ({
         duration: prefersReducedMotion ? 0 : isReturnHomeVisit ? 0.45 : 0.65,
         ease: [0.22, 1, 0.36, 1],
       }}
-      onAnimationComplete={() => {
-        if (reveal && !completedRef.current) {
-          completedRef.current = true;
-          onHeadlineComplete?.();
-          onSubtitleRevealComplete?.();
-        }
-      }}
     >
-      <h1 className="sr-only">Vassili Prokopenko — multidisciplinary product, brand, and web designer</h1>
+      {/* Play and About have their own. */}
+      {isHome ? (
+        <h1 className="sr-only">Vassili Prokopenko — multidisciplinary product, brand, and web designer</h1>
+      ) : null}
       <div className="flex w-full flex-col gap-3">
         <p className={PAGE_INTRO_LABEL_CLASS}>Designer</p>
         <StaticIntroHeadline segments={HOME_INTRO_HEADLINE_SEGMENTS} />
       </div>
-      <p className={INTRO_TEXT_CLASS}>
+      {/* Looser lines, so link chips on neighboring lines don't touch. */}
+      <p className={cn(INTRO_TEXT_CLASS, 'leading-7')}>
         <IntroSubtitle />
       </p>
+      <PillNav />
     </motion.div>
   );
 };
