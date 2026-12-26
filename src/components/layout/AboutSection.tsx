@@ -32,7 +32,7 @@ const INTRO_TEXT_CLASS = cn(PAGE_INTRO_TEXT_CLASS, 'leading-7');
 /** The photos, in playing order. Edit name / description here. */
 const PHOTOS: TimelinePhoto[] = [
   {
-    src: '/images/optimized/about/about.jpg',
+    src: '/images/optimized/about/about.webp',
     position: '50% 35%',
     name: 'Spring 2026',
     description: 'Yunnan, China',
@@ -43,7 +43,7 @@ const PHOTOS: TimelinePhoto[] = [
     originFit: 'cover',
   },
   {
-    src: '/images/optimized/about/fall-hike.jpg',
+    src: '/images/optimized/about/fall-hike.webp',
     position: '50% 100%',
     name: 'Fall 2026',
     description: 'McGill Gault Reserve',
@@ -54,7 +54,7 @@ const PHOTOS: TimelinePhoto[] = [
     originFit: 'cover',
   },
   {
-    src: '/images/optimized/about/hk.jpg',
+    src: '/images/optimized/about/hk.webp',
     position: '50% 70%',
     name: 'Victoria Harbour',
     description:
@@ -65,7 +65,7 @@ const PHOTOS: TimelinePhoto[] = [
     originFit: 'cover',
   },
   {
-    src: '/images/optimized/about/dragonboat.jpg',
+    src: '/images/optimized/about/dragonboat.webp',
     position: '50% 100%',
     name: 'Dragon Boat',
     description:
@@ -76,7 +76,7 @@ const PHOTOS: TimelinePhoto[] = [
     originFit: 'cover',
   },
   {
-    src: '/images/optimized/about/dojo.jpg',
+    src: '/images/optimized/about/dojo.webp',
     position: '50% 70%',
     name: 'Dojo Life',
     description:
@@ -87,7 +87,7 @@ const PHOTOS: TimelinePhoto[] = [
     originFit: 'cover',
   },
   {
-    src: '/images/optimized/about/front-camera.jpg',
+    src: '/images/optimized/about/front-camera.webp',
     position: '50% 55%',
     name: 'Sandwicherie VIET épicerie',
     description: 'Caught on camera',

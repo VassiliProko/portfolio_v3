@@ -73,7 +73,8 @@ export default function MCSSCaseStudyPage() {
         githubLabel="Github"
       >
         <ProjectHeading title="Website">
-          I wanted it to feel like a box of keepsakes, so the controls borrow from cassettes, digicams and mahjong tiles.
+          To represent our society’s vibes, I opted to make the site feel like a box of keepsakes, borrowing design language
+          from cassettes, digicams, and mahjong tiles.
         </ProjectHeading>
         <div className="flex flex-col gap-4">
           {/* Concentric corners: 16px outside = 8px video corner + 8px padding */}

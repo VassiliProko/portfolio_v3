@@ -243,6 +243,12 @@ export function McssMembershipCard() {
     }
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
+    // The release never arrived, for example because a context menu opened over the card.
+    if (event.buttons === 0) {
+      drag.current = null;
+      fling(0, 0);
+      return;
+    }
     const movedX = event.clientX - current.x;
     const movedY = event.clientY - current.y;
     const degrees = DRAG_TURN / box.width;

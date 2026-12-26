@@ -77,7 +77,7 @@ export default function ArtworkGrid() {
                     />
                   ) : (
                     <Image {...(TILE_IMAGES[artwork.name] ?? { src: artwork.src, width: artwork.width, height: artwork.height })} alt={artwork.name}
-                      loading="eager" fetchPriority={index < 2 ? 'high' : 'auto'}
+                      loading={index < 4 ? 'eager' : 'lazy'} fetchPriority={index < 2 ? 'high' : 'auto'}
                       className="block h-auto w-full object-cover sm:h-full"
                       sizes="(min-width: 1280px) 800px, (min-width: 640px) 66vw, 100vw" />
                   )}

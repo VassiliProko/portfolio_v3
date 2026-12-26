@@ -10,7 +10,7 @@ export const YINLIN_IMAGE_PREVIEW: ImagePreviewItem = {
 };
 
 export const DISCORD_SNOWSGIVING_IMAGE_PREVIEW: ImagePreviewItem = {
-  src: '/images/optimized/playground/discord-snowsgiving-preview.jpg',
+  src: '/images/optimized/playground/discord-snowsgiving-preview.webp',
   name: 'Discord Snowsgiving',
   description:
     'I won the Best Digital Art Prize (1 of 5 category winners) at Discord Snowsgiving for the "Draw a Wumpus" theme.',
@@ -20,7 +20,7 @@ export const DISCORD_SNOWSGIVING_IMAGE_PREVIEW: ImagePreviewItem = {
 
 export const playgroundArtworks: ImagePreviewItem[] = [
   {
-    src: '/images/optimized/home/oasis-preview.jpg',
+    src: '/images/optimized/home/oasis-preview.webp',
     name: 'macOS visual workspace',
     description: 'A visual workspace that renders markdown files for displaying design and art inspiration',
     width: 1920,

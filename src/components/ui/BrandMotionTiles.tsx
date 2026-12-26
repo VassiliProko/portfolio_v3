@@ -33,15 +33,17 @@ export function MathsGenieGiftCardTile() {
   const inView = useInView(ref, { amount: 0.4 });
   const still = Boolean(useReducedMotion());
   const [paused, setPaused] = React.useState(false);
+  /** Holds the row while a card has keyboard focus, so the focused card isn't swept away. */
+  const [focused, setFocused] = React.useState(false);
   /** Counts up or down without wrapping, so the row always travels the way it was asked to. */
   const [{ step, clicked }, setMove] = React.useState({ step: 0, clicked: false });
 
   // Starts over on every step, so a clicked card gets its full time.
   React.useEffect(() => {
-    if (!inView || still || paused) return;
+    if (!inView || still || paused || focused) return;
     const timer = window.setTimeout(() => setMove((move) => ({ step: move.step + 1, clicked: false })), GIFT_CARD_ADVANCE_MS);
     return () => window.clearTimeout(timer);
-  }, [inView, still, paused, step]);
+  }, [inView, still, paused, focused, step]);
 
   return (
     <div ref={ref} role="group" aria-label="Three MathsGenie Pro gift card designs" className={cn(TILE_CLASS, 'group bg-surface-1')}>
@@ -58,6 +60,8 @@ export function MathsGenieGiftCardTile() {
             aria-label={front ? `Gift card ${card + 1} of ${GIFT_CARDS.length}, show the next one` : `Show gift card ${card + 1}`}
             aria-hidden={hidden}
             tabIndex={hidden ? -1 : 0}
+            onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+            onBlur={() => setFocused(false)}
             onClick={() => setMove({ step: front ? slot + 1 : slot, clicked: true })}
             className="absolute left-1/2 top-1/2 aspect-[8/5] w-[72%] cursor-pointer overflow-hidden rounded-[12px] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-outline"
             initial={false}
