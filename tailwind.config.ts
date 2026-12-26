@@ -64,9 +64,6 @@ const config: Config = {
   			},
   			jetpacks: {
   				media: 'var(--color-jetpacks-media-bg)',
-  				board: 'var(--color-jetpacks-board-bg)',
-				'tag-bg': 'var(--color-jetpacks-tag-bg)',
-				'tag-text': 'var(--color-jetpacks-tag-text)',
   			},
 			'prettify-minerva': {
 				'logo-bg': 'var(--color-prettify-minerva-logo-bg)',
