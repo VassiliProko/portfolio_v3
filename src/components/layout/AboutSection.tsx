@@ -34,7 +34,6 @@ const PHOTOS: TimelinePhoto[] = [
   {
     src: '/images/optimized/about/about.jpg',
     position: '50% 35%',
-    clipPosition: '50% 38%',
     name: 'Spring 2026',
     description: 'Yunnan, China',
     alt: 'Vassili Prokopenko',
@@ -46,7 +45,6 @@ const PHOTOS: TimelinePhoto[] = [
   {
     src: '/images/optimized/about/fall-hike.jpg',
     position: '50% 100%',
-    clipPosition: '72% 75%',
     name: 'Fall 2026',
     description: 'McGill Gault Reserve',
     alt: 'Friends walking down a forest trail under yellow fall leaves',
@@ -58,7 +56,6 @@ const PHOTOS: TimelinePhoto[] = [
   {
     src: '/images/optimized/about/hk.jpg',
     position: '50% 70%',
-    clipPosition: '47% 59%',
     name: 'Victoria Harbour',
     description:
       'Spent an incredible year studying in Hong Kong',
@@ -70,7 +67,6 @@ const PHOTOS: TimelinePhoto[] = [
   {
     src: '/images/optimized/about/dragonboat.jpg',
     position: '50% 100%',
-    clipPosition: '45% 92%',
     name: 'Dragon Boat',
     description:
       'Hong Kong International Dragon Boat Festival',
@@ -82,7 +78,6 @@ const PHOTOS: TimelinePhoto[] = [
   {
     src: '/images/optimized/about/dojo.jpg',
     position: '50% 70%',
-    clipPosition: '45% 58%',
     name: 'Dojo Life',
     description:
       'General Learning Malaysia Offsite',
@@ -94,7 +89,6 @@ const PHOTOS: TimelinePhoto[] = [
   {
     src: '/images/optimized/about/front-camera.jpg',
     position: '50% 55%',
-    clipPosition: '50% 56%',
     name: 'Sandwicherie VIET épicerie',
     description: 'Caught on camera',
     alt: 'Security camera view of two people at a table in a small Vietnamese restaurant',

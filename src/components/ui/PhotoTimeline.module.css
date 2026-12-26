@@ -66,39 +66,31 @@
   inset: -6px;
 }
 
-/* The visible part of a photo's button: a thin gray line, until its photo is up. */
+/* The visible part of a photo's button: a thin gray line, solid while its photo is up. */
 .bar {
   position: relative;
   display: block;
   width: 100%;
   height: 4px;
-  overflow: hidden;
   border-radius: 2px;
   background: rgb(212 212 216 / 60%);
   transition:
     height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    border-radius 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.bar img {
-  opacity: 0;
-  transition: opacity 0.2s ease-in-out;
+    border-radius 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.2s ease-in-out;
 }
 
 /* Shows what a click would go to. */
 @media (hover: hover) {
   .clip:hover .bar {
-    height: 7px;
+    height: 6px;
   }
 }
 
 .clip[aria-current] .bar {
-  height: 14px;
+  height: 8px;
   border-radius: 3px;
-}
-
-.clip[aria-current] .bar img {
-  opacity: 1;
+  background: #a1a1aa;
 }
 
 .clip {
@@ -136,7 +128,6 @@
   }
 }
 
-/* The photo would cover an ordinary outline. */
 .clip:focus-visible .bar::after {
   content: '';
   position: absolute;
@@ -157,7 +148,7 @@
 .playhead::before {
   content: '';
   width: 2px;
-  height: 18px;
+  height: 12px;
   border-radius: 1px;
   background: #fff;
 }
@@ -166,8 +157,7 @@
   .timeline,
   .photo,
   .photo[data-active],
-  .bar,
-  .bar img {
+  .bar {
     transition: none;
   }
 }

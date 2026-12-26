@@ -12,8 +12,6 @@ import styles from './PhotoTimeline.module.css';
 export type TimelinePhoto = ImagePreviewItem & {
   /** Which part of the photo the wide frame keeps, as an `object-position`. */
   position?: string;
-  /** The same for its thin slice in the timeline. */
-  clipPosition?: string;
 };
 
 type PhotoTimelineProps = {
@@ -164,18 +162,7 @@ export const PhotoTimeline: React.FC<PhotoTimelineProps> = ({ photos, paused = f
                   if (event.detail === 0) seek(index);
                 }}
               >
-                <span className={styles.bar}>
-                  <Image
-                    src={photo.src}
-                    alt=""
-                    fill
-                    loading="eager"
-                    draggable={false}
-                    className="select-none object-cover"
-                    style={{ objectPosition: photo.clipPosition }}
-                    sizes="180px"
-                  />
-                </span>
+                <span className={styles.bar} />
               </button>
             ))}
             <motion.div className={styles.playhead} style={{ x: lineX, opacity: lineOpacity }} />

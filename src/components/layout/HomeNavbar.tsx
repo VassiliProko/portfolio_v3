@@ -6,9 +6,11 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, useAnimationControls, useReducedMotion } from 'motion/react';
 import { CASE_STUDY_TITLES, CaseStudyCrumbs, CaseStudyWorkCrumb } from '@/src/components/layout/CaseStudyCrumbs';
+import { NavName } from '@/src/components/layout/NavName';
 import { ThemeToggle } from '@/src/components/ui/ThemeToggle';
 import { useHomeEnterAnimation } from '@/src/contexts/HomeEnterAnimationContext';
 import {
+  HOME_NAV_LOGO_PECK_COOLDOWN_MS,
   HOME_NAV_LOGO_PECK_EASE,
   HOME_NAV_LOGO_PECK_PEAK_AT,
   HOME_NAV_LOGO_PECK_REPEAT_DELAY_MS,
@@ -28,8 +30,11 @@ export const HomeNavbar: React.FC = () => {
   const prefersReducedMotion = useReducedMotion();
   const enterCompleteRef = useRef(!enableNavbarEnter);
   const isHomeHoveringRef = useRef(false);
-  const peckLoopRunningRef = useRef(false);
-  const schedulePeckCycleRef = useRef<(() => void) | null>(null);
+  /** A peck, the rest after it, then the longer wait before repeating under a resting pointer. */
+  const peckPhaseRef = useRef<'idle' | 'pecking' | 'cooling' | 'waiting'>('idle');
+  /** The pointer came back before the last peck had rested. */
+  const peckAgainRef = useRef(false);
+  const startPeckRef = useRef<(() => void) | null>(null);
   const peckRepeatTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navControls = useAnimationControls();
   const peckControls = useAnimationControls();
@@ -106,28 +111,33 @@ export const HomeNavbar: React.FC = () => {
     }
   }, []);
 
-  const schedulePeckCycle = useCallback(() => {
-    if (!isHomeHoveringRef.current || prefersReducedMotion || !enterCompleteRef.current) {
-      peckLoopRunningRef.current = false;
-      return;
-    }
+  // Once started, a peck always plays out and rests, whatever the pointer does.
+  const startPeck = useCallback(() => {
+    clearPeckRepeat();
+    peckPhaseRef.current = 'pecking';
+    peckAgainRef.current = false;
 
     void runPeckOnce().then(() => {
-      if (!isHomeHoveringRef.current) {
-        peckLoopRunningRef.current = false;
-        return;
-      }
-
+      peckPhaseRef.current = 'cooling';
       peckRepeatTimeoutRef.current = setTimeout(() => {
-        peckRepeatTimeoutRef.current = null;
-        schedulePeckCycleRef.current?.();
-      }, HOME_NAV_LOGO_PECK_REPEAT_DELAY_MS);
+        if (!isHomeHoveringRef.current) {
+          peckPhaseRef.current = 'idle';
+        } else if (peckAgainRef.current) {
+          startPeckRef.current?.();
+        } else {
+          peckPhaseRef.current = 'waiting';
+          peckRepeatTimeoutRef.current = setTimeout(
+            () => startPeckRef.current?.(),
+            HOME_NAV_LOGO_PECK_REPEAT_DELAY_MS - HOME_NAV_LOGO_PECK_COOLDOWN_MS,
+          );
+        }
+      }, HOME_NAV_LOGO_PECK_COOLDOWN_MS);
     });
-  }, [prefersReducedMotion, runPeckOnce]);
+  }, [clearPeckRepeat, runPeckOnce]);
 
   useEffect(() => {
-    schedulePeckCycleRef.current = schedulePeckCycle;
-  }, [schedulePeckCycle]);
+    startPeckRef.current = startPeck;
+  }, [startPeck]);
 
   const handleHomeMouseEnter = useCallback(() => {
     if (prefersReducedMotion || !enterCompleteRef.current) {
@@ -136,18 +146,20 @@ export const HomeNavbar: React.FC = () => {
 
     isHomeHoveringRef.current = true;
 
-    if (peckLoopRunningRef.current) {
-      return;
+    if (peckPhaseRef.current === 'idle' || peckPhaseRef.current === 'waiting') {
+      startPeck();
+    } else {
+      peckAgainRef.current = true;
     }
-
-    peckLoopRunningRef.current = true;
-    schedulePeckCycle();
-  }, [prefersReducedMotion, schedulePeckCycle]);
+  }, [prefersReducedMotion, startPeck]);
 
   const handleHomeMouseLeave = useCallback(() => {
     isHomeHoveringRef.current = false;
-    peckLoopRunningRef.current = false;
-    clearPeckRepeat();
+
+    if (peckPhaseRef.current === 'waiting') {
+      clearPeckRepeat();
+      peckPhaseRef.current = 'idle';
+    }
   }, [clearPeckRepeat]);
 
   const handleHomeClick = useCallback(
@@ -162,7 +174,13 @@ export const HomeNavbar: React.FC = () => {
     [pathname],
   );
 
-  useEffect(() => () => clearPeckRepeat(), [clearPeckRepeat]);
+  useEffect(
+    () => () => {
+      isHomeHoveringRef.current = false;
+      clearPeckRepeat();
+    },
+    [clearPeckRepeat],
+  );
 
   return (
     <div className="relative">
@@ -203,22 +221,7 @@ export const HomeNavbar: React.FC = () => {
                   />
                 </motion.span>
               </span>
-              {/* On a case study the name folds into the duck, making room for the breadcrumb. */}
-              <motion.span
-                className="block overflow-hidden whitespace-nowrap"
-                aria-hidden={Boolean(caseStudyTitle)}
-                initial={false}
-                animate={caseStudyTitle ? { width: 0, opacity: 0 } : { width: 'auto', opacity: 1 }}
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : { duration: 0.45, delay: caseStudyTitle ? 0 : 0.12, ease: HOME_NAV_RIGHT_ENTER_EASE }
-                }
-              >
-                <span className="block pl-3 font-sans text-base font-bold uppercase tracking-[0.15em] text-name-gradient">
-                  Vassili Prokopenko
-                </span>
-              </motion.span>
+              <NavName folded={Boolean(caseStudyTitle)} />
               <CaseStudyWorkCrumb show={Boolean(caseStudyTitle)} />
             </span>
           </Link>

@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
 import { MoreProjects } from '@/src/components/layout/MoreProjects';
-import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
+import { ProjectHeading } from '@/src/components/ui/CaseStudySection';
 import { JsonLd } from '@/src/components/JsonLd';
-import { PosterCarousel } from '@/src/components/ui/PosterCarousel';
+import { McssMembershipCard } from '@/src/components/ui/McssMembershipCard';
+import { McssPosterFan } from '@/src/components/ui/McssPosterFan';
+import { PausableVideo } from '@/src/components/ui/PausableVideo';
 
 const IMAGES = '/images/optimized/mcss';
 
@@ -27,47 +29,25 @@ export const metadata: Metadata = {
 
 const MCSS_OVERVIEW = (
   <p>
-    I design and build the website for the McGill Chinese Students’ Society (MCSS). It’s where students can look back at
-    our events, grab sponsor discounts and get a feel for the club before joining. I also make the team’s posters and
-    graphics.
+    The McGill Chinese Students’ Society (MCSS) hosts events year round for Montreal students celebrating Chinese culture
+    and bringing people together. As a designer I have helped develop the website identity and craft graphics that represent
+    our youthful culture.
   </p>
 );
 
-/** Portrait team posters, all 1600×2000. */
-const POSTERS = [
-  { src: `${IMAGES}/poster-camera-crew.webp`, alt: 'MCSS camera crew poster, 2026 to 2027' },
-  { src: `${IMAGES}/poster-photographers.webp`, alt: 'MCSS photographers poster' },
-  { src: `${IMAGES}/poster-videographers.webp`, alt: 'MCSS videographers poster' },
-];
-
 const COVER = { width: 2880, height: 1620 };
-const SCREENSHOT = { width: 2400, height: 1500 };
-const COVER_SRC = '/images/optimized/home/highlight-mcss.webp';
+const COVER_SRC = '/images/optimized/home/highlight-mcss-v3.webp';
 
-const MEMBERSHIP_CARD = { width: 2800, height: 2100 };
-
-const SITE_SCREENS = [
-  { src: `${IMAGES}/site-events.webp`, alt: 'MCSS events page with a photo gallery filtered by year' },
-  { src: `${IMAGES}/site-sponsors.webp`, alt: 'MCSS sponsors page showing the membership card' },
-  { src: `${IMAGES}/site-join.webp`, alt: 'Video player styled as a camera, inviting students to join MCSS' },
-];
-
-/**
- * A screenshot laid over the cover art, exactly where the cover's own page sits, so only the red pattern
- * shows around it. The bottom of the screenshot runs off the frame, as it does on the cover.
- */
-function FramedScreen({ src, alt }: { src: string; alt: string }) {
+function Media({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-[8px]">
-      <Image src={COVER_SRC} alt="" fill className="object-cover" sizes="(max-width: 768px) 100vw, 1200px" />
-      <Image
-        src={src}
-        alt={alt}
-        {...SCREENSHOT}
-        className="absolute left-[4.08%] top-[7.04%] h-auto w-[91.92%] max-w-none rounded-t-[1.7%_2.7%]"
-        sizes="(max-width: 768px) 92vw, 1100px"
-      />
-    </div>
+    <Image
+      src={`${IMAGES}/${src}`}
+      alt={alt}
+      width={width}
+      height={height}
+      className="h-auto w-full rounded-[8px] bg-surface-1"
+      sizes="(max-width: 768px) 100vw, 1200px"
+    />
   );
 }
 
@@ -78,35 +58,67 @@ export default function MCSSCaseStudyPage() {
       <CaseStudyLayout
         title="McGill Chinese Students' Society"
         heroImageSrc={COVER_SRC}
-        heroImageAlt="MCSS website homepage on a red patterned background"
+        heroImageAlt="MCSS homepage on a red illustrated background"
         heroImageWidth={COVER.width}
         heroImageHeight={COVER.height}
         overview={MCSS_OVERVIEW}
         meta={{
-          role: 'Web Developer / Designer',
-          tools: 'Figma, Procreate, AI (GPT, Claude, Grok Build)',
-          duration: '2024-present',
-          skills: 'Web design, Frontend development, Graphic design',
+          role: 'Designer',
+          skills: 'Web Design, Illustration',
+          time: 'Oct 2024—Present',
         }}
         websiteUrl="https://mcss.ca/"
         websiteLabel="Website"
         githubUrl="https://github.com/Dev-MCSS/websitev2"
         githubLabel="Github"
       >
-        <CaseStudyHeading title="Website" />
-        {SITE_SCREENS.map((screen) => (
-          <FramedScreen key={screen.src} {...screen} />
-        ))}
-        <CaseStudyHeading title="Membership card" />
-        <Image
-          src={`${IMAGES}/membership-card.webp`}
-          alt="MCSS 2025 to 2026 membership card with partner club logos"
-          {...MEMBERSHIP_CARD}
-          className="h-auto w-full rounded-[8px]"
-          sizes="(max-width: 768px) 100vw, 1200px"
-        />
-        <CaseStudyHeading title="Posters" />
-        <PosterCarousel posters={POSTERS} />
+        <ProjectHeading title="Website">
+          I wanted it to feel like a box of keepsakes, so the controls borrow from cassettes, digicams and mahjong tiles.
+        </ProjectHeading>
+        <div className="flex flex-col gap-4">
+          {/* Concentric corners: 16px outside = 8px video corner + 8px padding */}
+          <div className="rounded-[16px] bg-surface-1 p-2">
+            <PausableVideo
+              className="block h-auto w-full"
+              width={1920}
+              height={1080}
+              src="/other/mcss-website-scroll.mp4"
+              poster={`${IMAGES}/website-scroll-poster.webp`}
+              aria-label="Opening the menu and scrolling through the MCSS homepage"
+              pauseLabel="website video"
+            />
+          </div>
+          <Media
+            src="detail-menu.webp"
+            alt="MCSS menu styled as a tape deck, with Events and Sponsors as two cassettes"
+            width={2400}
+            height={620}
+          />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Media
+              src="detail-camera.webp"
+              alt="Recruitment video playing on the screen of a silver digital camera with a beaded charm"
+              width={1600}
+              height={1200}
+            />
+            <Media
+              src="detail-footer.webp"
+              alt="Website footer with a row of mahjong tiles, three of them turned over to show social icons"
+              width={1600}
+              height={1200}
+            />
+          </div>
+        </div>
+
+        <ProjectHeading title="Membership card">
+          The exclusive 2025—2026 membership card, featuring shrimp frying rice, unlocking up to 20% off at select restaurants
+          in Montreal.
+        </ProjectHeading>
+        <McssMembershipCard />
+
+        <ProjectHeading title="Team posters">y2k camera crew</ProjectHeading>
+        <McssPosterFan />
+
         <MoreProjects title="See more" current="/mcss" />
       </CaseStudyLayout>
     </>

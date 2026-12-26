@@ -8,6 +8,7 @@ import { useReducedMotion } from 'motion/react';
 import { cn } from '@/src/utils/cn';
 import { ClaudeBuilderClubPreview } from '@/src/components/layout/ClaudeBuilderClubPreview';
 import { GeneralLearningPreview } from '@/src/components/layout/GeneralLearningPreview';
+import { McssPreview } from '@/src/components/layout/McssPreview';
 import { PrettifyMinervaPreview } from '@/src/components/layout/PrettifyMinervaPreview';
 
 type HighlightedProject = {
@@ -52,10 +53,11 @@ export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
   },
   {
     title: 'McGill Chinese Students’ Society',
-    description: 'Website and graphics for McGill’s Chinese student community',
+    description: 'Website and graphics during a very chinese time of my life',
     href: '/mcss',
     tint: 'var(--color-highlight-mcss)',
-    image: '/images/optimized/home/highlight-mcss.webp',
+    image: '/images/optimized/home/highlight-mcss-v3.webp',
+    Preview: McssPreview,
   },
 ];
 

@@ -35,18 +35,21 @@ export default function ClaudeBuilderClubCaseStudyPage() {
       }}
       websiteUrl="https://www.claudebuildersmcgill.ca/hackathon"
     >
-      <PausableVideo
-        className="block h-auto w-full"
-        width={1920}
-        height={1098}
-        sources={[
-          { src: '/other/cbc-website-preview.webm', type: 'video/webm' },
-          { src: '/other/cbc-website-preview.mp4', type: 'video/mp4' },
-        ]}
-        poster="/images/optimized/claudebuilderclub/cbc-website-preview-poster.webp"
-        aria-label="Scrolling through the Claude Builders AI Hackathon website"
-        pauseLabel="website video"
-      />
+      <figure className="m-0 flex w-full flex-col gap-2xs">
+        <PausableVideo
+          className="block h-auto w-full"
+          width={1920}
+          height={1098}
+          sources={[
+            { src: '/other/cbc-website-preview.webm', type: 'video/webm' },
+            { src: '/other/cbc-website-preview.mp4', type: 'video/mp4' },
+          ]}
+          poster="/images/optimized/claudebuilderclub/cbc-website-preview-poster.webp"
+          aria-label="Scrolling through the Claude Builders AI Hackathon website"
+          pauseLabel="website video"
+        />
+        <figcaption className="type-paragraph text-center text-text-muted">claudemaxxing</figcaption>
+      </figure>
       <div className="pt-lg md:pt-2xl">
         <WipTile />
       </div>
