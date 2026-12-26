@@ -12,7 +12,7 @@ import {
 import { cn } from '@/src/utils/cn';
 import styles from './OnePrepOnboardingPreview.module.css';
 
-const SLIDES = [
+export const SLIDES = [
   {
     key: 'questions',
     src: '/images/optimized/oneprep-onboarding/01-exam-questions.svg',
@@ -54,7 +54,7 @@ const ONEPREP_ONBOARDING_LIGHTBOX: ImagePreviewItem = {
 
 const SLIDE_INTERVAL_MS = 3200;
 
-function FixedOnboardingFooter() {
+export function FixedOnboardingFooter() {
   return (
     <div className={styles.fixedFooter}>
       <div className={styles.footerIntro}>

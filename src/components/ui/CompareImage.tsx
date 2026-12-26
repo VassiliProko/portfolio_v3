@@ -12,6 +12,9 @@ export interface CompareImageProps {
   afterSrc: string;
   beforeAlt: string;
   afterAlt: string;
+  /** Pixel size of the images, so the block holds its height before they load */
+  imageWidth: number;
+  imageHeight: number;
   /** Initial divider position 0–100 (default 50) */
   defaultPosition?: number;
   className?: string;
@@ -35,6 +38,8 @@ export const CompareImage: React.FC<CompareImageProps> = ({
   afterSrc,
   beforeAlt,
   afterAlt,
+  imageWidth,
+  imageHeight,
   defaultPosition = 50,
   className,
 }) => {
@@ -288,6 +293,8 @@ export const CompareImage: React.FC<CompareImageProps> = ({
             <img
               src={afterSrc}
               alt={afterAlt}
+              width={imageWidth}
+              height={imageHeight}
               className="relative block h-auto w-full rounded-t-[8px]"
               loading="lazy"
               decoding="async"

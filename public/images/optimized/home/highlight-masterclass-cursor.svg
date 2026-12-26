@@ -1,0 +1,29 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="135.479" height="134.935" viewBox="0 0 135.479 134.935" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Vector 991" filter="url(#filter0_dd_0_10)">
+<use xlink:href="#stroke0_0_10" fill="#11BAD0"/>
+<mask id="stroke1_0_10" maskUnits="userSpaceOnUse" x="11.8791" y="1.89009" width="112" height="112" fill="black">
+<rect fill="white" x="11.8791" y="1.89009" width="112" height="112"/>
+<use xlink:href="#stroke0_0_10"/>
+</mask>
+<path d="M28.3379 23.5372L56.691 94.4199C58.0901 97.9176 63.1071 97.7187 64.2248 94.1212L72.5551 67.3083C72.9305 66.1 73.8554 65.1406 75.0491 64.7212L104.804 54.2669C108.293 53.0413 108.393 48.1446 104.958 46.7768L33.5316 18.3354C30.2671 17.0356 27.0329 20.2748 28.3379 23.5372Z" stroke-width="32" stroke-linecap="round" stroke="white" mask="url(#stroke1_0_10)"/>
+</g>
+<defs>
+<filter id="filter0_dd_0_10" x="0" y="0" width="135.479" height="134.935" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="2" operator="erode" in="SourceAlpha" result="effect1_dropShadow_0_10"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="3"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_10"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="3" operator="erode" in="SourceAlpha" result="effect2_dropShadow_0_10"/>
+<feOffset dy="10"/>
+<feGaussianBlur stdDeviation="7.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_10" result="effect2_dropShadow_0_10"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_10" result="shape"/>
+</filter>
+<path id="stroke0_0_10" d="M56.691 94.4199L28.3379 23.5372C27.0329 20.2748 30.2671 17.0356 33.5316 18.3354L104.958 46.7768C108.393 48.1446 108.293 53.0413 104.804 54.2669L75.0491 64.7212C73.8554 65.1406 72.9305 66.1 72.5551 67.3083L64.2248 94.1212C63.1071 97.7187 58.0901 97.9176 56.691 94.4199Z"/>
+</defs>
+</svg>

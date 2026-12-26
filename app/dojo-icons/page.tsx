@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
-import { BackgroundSafeVideo } from '@/src/components/ui/BackgroundSafeVideo';
+import { MoreProjects } from '@/src/components/layout/MoreProjects';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
+import { PausableVideo } from '@/src/components/ui/PausableVideo';
 import { CaseStudyImage } from '@/src/components/ui/CaseStudyImage';
 import { DojoBadgeGrid, DojoRankedBadgeGrid } from '@/src/components/ui/DojoBadgeGrid';
 import { DojoCourseworkRiveGrid } from '@/src/components/ui/DojoCourseworkRiveGrid';
@@ -19,7 +21,6 @@ const dojoIconsJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: 'RevisionDojo Icons',
   description:
     'Icon system revamp for RevisionDojo, the world\'s largest IB platform used by 650k+ students.',
   alternates: {
@@ -55,22 +56,22 @@ export default function DojoIconsCaseStudyPage() {
         websiteLabel="RevisionDojo"
       >
       <figure className="m-0 w-full">
-        <div className="w-full overflow-hidden rounded-[8px]">
-          <BackgroundSafeVideo
-            className="pointer-events-none block h-auto w-full"
-            sources={[
-              { src: '/other/dojo-icons-preview-new.webm', type: 'video/webm' },
-              { src: '/other/dojo-icons-preview-new.mp4', type: 'video/mp4' },
-            ]}
-            loop
-            aria-label="RevisionDojo icons preview animation"
-          />
-        </div>
+        <PausableVideo
+          pauseLabel="icons preview"
+          className="pointer-events-none block h-auto w-full"
+          sources={[
+            { src: '/other/dojo-icons-preview-new.webm', type: 'video/webm' },
+            { src: '/other/dojo-icons-preview-new.mp4', type: 'video/mp4' },
+          ]}
+          loop
+          aria-label="RevisionDojo icons preview animation"
+        />
       </figure>
 
       <DojoIconVariantStrip />
       <DojoTintedIconGrid />
 
+      <CaseStudyHeading title="Subject icons" />
       <CaseStudyImage
         src="/images/optimized/dojo-icons/dojo-compsci-icons.png"
         alt="RevisionDojo Computer Science icons preview"
@@ -82,6 +83,7 @@ export default function DojoIconsCaseStudyPage() {
       <DojoCourseworkRiveGrid />
       <DojoBadgeGrid />
       <DojoRankedBadgeGrid />
+      <MoreProjects title="See more" current="/dojo-icons" />
       </CaseStudyLayout>
     </>
   );

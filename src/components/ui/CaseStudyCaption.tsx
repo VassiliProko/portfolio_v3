@@ -5,6 +5,7 @@ import {
   resolveCaseStudyCaptionLayout,
 } from '@/src/constants/caseStudy';
 import { cn } from '@/src/utils/cn';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 
 export type CaseStudyCaptionProps = {
   caption?: ReactNode;
@@ -42,7 +43,7 @@ export function CaseStudyCaption({
       )}
     >
       {captionLabel ? (
-        <p className="type-label m-0 text-text-subtle">{captionLabel}</p>
+        <CaseStudyHeading title={captionLabel} />
       ) : null}
       {caption ? (
         <div

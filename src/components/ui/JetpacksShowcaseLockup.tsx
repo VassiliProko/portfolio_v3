@@ -1,9 +1,10 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { useReducedMotion, useInView } from 'motion/react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { motion, useReducedMotion, useInView, type MotionStyle } from 'motion/react';
 import { Alignment, Fit, Layout, useRive } from '@rive-app/react-canvas';
+import { cn } from '@/src/utils/cn';
 
 const RIVE_SRC = '/images/optimized/jetpacks/rive/jetpacks-loading-flying.riv';
 const WORDMARK_SRC = '/images/optimized/jetpacks/jetpacks-wordmark.svg';
@@ -47,7 +48,7 @@ function getScaledLogomarkPlacement() {
   };
 }
 
-function JetpacksFlyingMark() {
+function JetpacksFlyingMark({ playing }: { playing: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const inView = useInView(containerRef);
@@ -90,7 +91,7 @@ function JetpacksFlyingMark() {
     if (!rive) return;
 
     const syncPlayback = () => {
-      if (prefersReducedMotion || !inView || document.hidden) {
+      if (!playing || prefersReducedMotion || !inView || document.hidden) {
         rive.pause();
         return;
       }
@@ -103,7 +104,7 @@ function JetpacksFlyingMark() {
       document.removeEventListener('visibilitychange', syncPlayback);
       rive.pause();
     };
-  }, [rive, prefersReducedMotion, inView]);
+  }, [rive, playing, prefersReducedMotion, inView]);
 
   return (
     <div ref={containerRef} className="h-full w-full">
@@ -112,35 +113,53 @@ function JetpacksFlyingMark() {
   );
 }
 
-export function JetpacksShowcaseLockup() {
+export function JetpacksShowcaseLockup({
+  playing = true,
+  markStyle,
+  renderWordmark,
+  className,
+}: {
+  playing?: boolean;
+  /** Extra motion for the mascot. */
+  markStyle?: MotionStyle;
+  /** Draws something else in the wordmark's box. */
+  renderWordmark?: (style: CSSProperties) => ReactNode;
+  /** Overrides the lockup's size, for boards larger than a project card. */
+  className?: string;
+}) {
   const logomarkPlacement = getScaledLogomarkPlacement();
+  const wordmarkBox: CSSProperties = {
+    left: percent(WORDMARK_LEFT, LOCKUP_WIDTH),
+    top: percent(WORDMARK_TOP, LOCKUP_HEIGHT),
+    width: percent(WORDMARK_WIDTH, LOCKUP_WIDTH),
+    height: percent(WORDMARK_HEIGHT, LOCKUP_HEIGHT),
+  };
 
   return (
     <div className="flex h-full w-full items-center justify-center px-md py-sm" aria-hidden>
       <div
-        className="relative w-[88%] max-w-[360px]"
+        className={cn('relative w-[88%] max-w-[360px]', className)}
         style={{ aspectRatio: `${LOCKUP_WIDTH} / ${LOCKUP_HEIGHT}` }}
       >
-        <div
+        <motion.div
           className="absolute overflow-visible"
-          style={logomarkPlacement}
+          style={{ ...logomarkPlacement, ...markStyle }}
         >
-          <JetpacksFlyingMark />
-        </div>
-        <Image
-          src={WORDMARK_SRC}
-          alt=""
-          width={WORDMARK_WIDTH}
-          height={WORDMARK_HEIGHT}
-          className="pointer-events-none absolute select-none object-contain"
-          style={{
-            left: percent(WORDMARK_LEFT, LOCKUP_WIDTH),
-            top: percent(WORDMARK_TOP, LOCKUP_HEIGHT),
-            width: percent(WORDMARK_WIDTH, LOCKUP_WIDTH),
-            height: percent(WORDMARK_HEIGHT, LOCKUP_HEIGHT),
-          }}
-          sizes="(max-width: 768px) 50vw, 220px"
-        />
+          <JetpacksFlyingMark playing={playing} />
+        </motion.div>
+        {renderWordmark ? (
+          renderWordmark(wordmarkBox)
+        ) : (
+          <Image
+            src={WORDMARK_SRC}
+            alt=""
+            width={WORDMARK_WIDTH}
+            height={WORDMARK_HEIGHT}
+            className="pointer-events-none absolute select-none object-contain"
+            style={wordmarkBox}
+            sizes="(max-width: 768px) 50vw, 220px"
+          />
+        )}
       </div>
     </div>
   );

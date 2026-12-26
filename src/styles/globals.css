@@ -45,7 +45,7 @@
   --color-disabled-opacity: 0.4;
 
   /* Focus */
-  --color-focus-outline: var(--color-primary-base);
+  --color-focus-outline: var(--color-text);
   --color-focus-input-border: #D94030;
   --color-focus-input-ring: rgba(217, 64, 48, 0.2);
 
@@ -99,18 +99,22 @@
   /* Extension demo — always-white flash between login states */
   --color-prettify-minerva-flash: #ffffff;
 
+  /* Home highlighted projects: hover surface tints */
+  --color-highlight-general-learning: #c4f2fd;
+  --color-highlight-cbc: #fcead3;
+  --color-highlight-prettify-minerva: #fbd9de;
+  --color-highlight-mcss: #fddccd;
+
   /* Work showcase: MathsGenie animation card */
   --color-mathsgenie-showcase-bg: #ffffff;
   --color-coursework-grader-showcase-bg: #261A3B;
 
-  /* Case study: Jetpacks media boards (darker than dark-mode page bg) */
-  --color-jetpacks-media-bg: #0e0e11;
+  /* Case study: Jetpacks media boards in dark mode, same slate as the logo card */
+  --color-jetpacks-media-bg: #242424;
   /* General Learning family lockup — always black, both themes */
   --color-jetpacks-board-bg: #000000;
   --color-jetpacks-tag-bg: #ffffff;
   --color-jetpacks-tag-text: #000000;
-  /* Silhouette study — always light, both themes */
-  --color-jetpacks-silhouette-bg: #f4f4f5;
   /* Work showcase: Jetpacks logo card */
   --color-jetpacks-showcase-bg: #0e0e11;
 
@@ -179,6 +183,7 @@
   --type-title-tracking: 0;
 
   --type-subtitle-size: 20px;
+  --type-subheading-size: 16px;
   --type-subtitle-weight: 500;
   --type-subtitle-tracking: 0;
 
@@ -231,6 +236,11 @@
  * Brand, intro accent, and surface-dark-* card tokens stay fixed unless listed here.
  */
 .dark {
+  --color-highlight-general-learning: #073845;
+  --color-highlight-cbc: #56360f;
+  --color-highlight-prettify-minerva: #641529;
+  --color-highlight-mcss: #66240e;
+
   color-scheme: dark;
 
   --color-background: #18181b;
@@ -357,6 +367,11 @@ nav {
     transition-duration: var(--motion-large) !important;
     transition-timing-function: var(--motion-easing-move) !important;
   }
+
+  /* The icon inherits the button's color as it fades. A fade of its own would trail behind, then snap. */
+  html.theme-transition .theme-toggle * {
+    transition-property: none !important;
+  }
 }
 
 /* Hide scrollbars on overlay containers while keeping scroll behavior */
@@ -420,6 +435,13 @@ main:has([data-not-found]) {
   font-family: var(--font-sans);
   font-size: var(--type-subtitle-size);
   font-weight: var(--type-subtitle-weight);
+  letter-spacing: var(--type-subtitle-tracking);
+}
+
+.type-subheading {
+  font-family: var(--font-sans);
+  font-size: var(--type-subheading-size);
+  font-weight: 600;
   letter-spacing: var(--type-subtitle-tracking);
 }
 

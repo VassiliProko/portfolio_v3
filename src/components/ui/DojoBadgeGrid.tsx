@@ -77,7 +77,7 @@ export function DojoBadgeGrid() {
       </div>
 
       <CaseStudyCaption
-        captionLabel="BADGES"
+        captionLabel="Badges"
         caption={
           <p>
             Achievement badges were also refreshed to be consistent with the visual style,

@@ -8,9 +8,12 @@ const PAGES = [
   { path: '', priority: 1, changeFrequency: 'monthly' },
   { path: '/play', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/generallearning', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/claudebuilderclub', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/prettify-minerva', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/dojo-icons', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/jetpacks', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/mcss', priority: 0.9, changeFrequency: 'monthly' },
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {

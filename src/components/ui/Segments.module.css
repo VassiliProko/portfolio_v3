@@ -1,0 +1,44 @@
+/* Flat gray segments that sit side by side as one bar: the page tabs and the footer's contact links. */
+.segment {
+  --base: #f0f0f2;
+  --fill: var(--color-surface-3);
+  --icon: currentColor;
+  background-color: var(--base);
+  color: var(--color-text-subtle);
+  transition:
+    background-color 0.25s ease-out,
+    color 0.25s ease-out;
+}
+
+:global(.dark) .segment {
+  --base: var(--color-surface-1);
+}
+
+.segment:hover {
+  background-color: color-mix(in srgb, var(--fill) 45%, var(--base));
+  color: var(--color-text);
+}
+
+.segment[aria-current] {
+  background-color: var(--fill);
+  color: var(--color-text);
+}
+
+.icon {
+  color: var(--icon);
+}
+
+/* The footer is dark in both themes. */
+.segment.onDark,
+.segment.onDark:hover {
+  --base: var(--color-surface-dark-2);
+  --fill: #52525b;
+  --icon: #9d9da4;
+  color: #d4d4d8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    transition: none;
+  }
+}

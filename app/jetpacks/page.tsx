@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { MoreProjects } from '@/src/components/layout/MoreProjects';
+import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { CASE_STUDY_OVERVIEW_COLUMNS_CLASS } from '@/src/constants/caseStudy';
 import { JetpacksBrandFamilyBoard } from '@/src/components/ui/JetpacksBrandFamilyBoard';
 import { JetpacksLoadingAnimation } from '@/src/components/ui/JetpacksLoadingAnimation';
 import { JetpacksLogoBoard } from '@/src/components/ui/JetpacksLogoBoard';
-import { JetpacksCastBoard, JetpacksHomeBoard } from '@/src/components/ui/JetpacksMascotSections';
+import { JetpacksChatBoard } from '@/src/components/ui/JetpacksChatBoard';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
-import { JetpacksSilhouetteBoard } from '@/src/components/ui/JetpacksSilhouetteBoard';
+import { JetpacksEvolutionBoard } from '@/src/components/ui/JetpacksEvolutionBoard';
 import { JetpacksWavingAnimation } from '@/src/components/ui/JetpacksWavingAnimation';
 import { JsonLd } from '@/src/components/JsonLd';
 
@@ -25,7 +27,6 @@ const jetpacksJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: 'Jetpacks',
   description:
     'Brand design for Jetpacks, an AI-powered study workspace — including the chicken-with-jetpacks mascot and supporting graphics.',
   alternates: {
@@ -80,7 +81,7 @@ export default function JetpacksCaseStudyPage() {
         websiteLabel="Jetpacks"
       >
       <JetpacksLogoBoard
-        captionLabel="The Approach"
+        captionLabel="Approach"
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
           <p>
@@ -88,6 +89,7 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
+      <CaseStudyHeading title="Brand family" />
       <JetpacksBrandFamilyBoard
         captionClassName={CASE_STUDY_OVERVIEW_COLUMNS_CLASS}
         caption={
@@ -97,7 +99,7 @@ export default function JetpacksCaseStudyPage() {
         }
       />
       <JetpacksLoadingAnimation
-        captionLabel="The Chicken was Born"
+        captionLabel="Mascot"
         caption={
           <p>
             Besides a strong visual hook tying in with the jetpacks feature, I wanted a mascot
@@ -105,12 +107,13 @@ export default function JetpacksCaseStudyPage() {
           </p>
         }
       />
-      <JetpacksSilhouetteBoard
-      />
-      <JetpacksCastBoard />
+      <CaseStudyHeading title="Characters" />
+      <JetpacksEvolutionBoard />
+      <CaseStudyHeading title="In product" />
       <JetpacksWavingAnimation caption="heyyy" />
-      <JetpacksHomeBoard />
+      <JetpacksChatBoard />
       <JetpacksPlanBoard />
+      <MoreProjects title="See more" current="/jetpacks" />
       </CaseStudyLayout>
     </>
   );

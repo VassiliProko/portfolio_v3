@@ -11,8 +11,13 @@ export const POPDOWN_REVEAL_STAGGER_MS = 100;
 
 const DEFAULT_SCROLL_REVEAL_OPTIONS: IntersectionObserverInit = {
   threshold: 0.12,
-  rootMargin: '0px 0px -5% 0px',
+  // Reaches far above the screen, so whatever is already behind you shows (after a refresh partway down, or a jump
+  // to a section). Only what you scroll down to fades in.
+  rootMargin: '100000px 0px -5% 0px',
 };
+
+/** On for a group that was already above the screen: its children show at once, without fading in. */
+const InstantRevealContext = React.createContext(false);
 
 type PopdownRevealProps = {
   children: React.ReactNode;
@@ -46,11 +51,12 @@ export function getPopdownRevealProps(
   };
 }
 
-/** Reveals when the element scrolls into the viewport (showcase-style pop-in). */
+/** Reveals when the element scrolls up into the viewport (showcase-style pop-in), or is already above it. */
 export function useScrollPopdownReveal(options: IntersectionObserverInit = DEFAULT_SCROLL_REVEAL_OPTIONS) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [revealed, setRevealed] = useState(Boolean(prefersReducedMotion));
+  const [instant, setInstant] = useState(false);
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -63,6 +69,7 @@ export function useScrollPopdownReveal(options: IntersectionObserverInit = DEFAU
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) {
+        setInstant(entry.boundingClientRect.bottom <= 0);
         setRevealed(true);
         observer.disconnect();
       }
@@ -73,7 +80,7 @@ export function useScrollPopdownReveal(options: IntersectionObserverInit = DEFAU
     return () => observer.disconnect();
   }, [prefersReducedMotion, options.root, options.rootMargin, options.threshold]);
 
-  return { ref, revealed };
+  return { ref, revealed, instant };
 }
 
 export function useMountPopdownReveal() {
@@ -108,7 +115,8 @@ export const PopdownReveal: React.FC<PopdownRevealProps> = ({
   as: Component = 'div',
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const revealProps = getPopdownRevealProps(reveal, delayMs, prefersReducedMotion);
+  const instant = React.useContext(InstantRevealContext);
+  const revealProps = getPopdownRevealProps(reveal, delayMs, prefersReducedMotion || instant);
 
   return (
     <Component
@@ -128,9 +136,9 @@ export const ScrollPopdownReveal: React.FC<ScrollPopdownRevealProps> = ({
   delayMs = 0,
   className,
 }) => {
-  const { ref, revealed } = useScrollPopdownReveal();
+  const { ref, revealed, instant } = useScrollPopdownReveal();
   const prefersReducedMotion = useReducedMotion();
-  const revealProps = getPopdownRevealProps(revealed, delayMs, prefersReducedMotion);
+  const revealProps = getPopdownRevealProps(revealed, delayMs, prefersReducedMotion || instant);
 
   return (
     <div
@@ -150,11 +158,11 @@ type ScrollRevealGroupProps = {
 
 /** Observes scroll once; children stagger via PopdownReveal + delayMs. */
 export const ScrollRevealGroup: React.FC<ScrollRevealGroupProps> = ({ children, className }) => {
-  const { ref, revealed } = useScrollPopdownReveal();
+  const { ref, revealed, instant } = useScrollPopdownReveal();
 
   return (
     <div ref={ref} className={className}>
-      {children(revealed)}
+      <InstantRevealContext.Provider value={instant}>{children(revealed)}</InstantRevealContext.Provider>
     </div>
   );
 };

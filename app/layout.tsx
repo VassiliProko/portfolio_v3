@@ -4,6 +4,7 @@ import '@/src/styles/globals.css';
 import { ConditionalNav } from '@/src/components/layout/ConditionalNav';
 import { Footer } from '@/src/components/layout/Footer';
 import { MainContentShell } from '@/src/components/layout/MainContentShell';
+import { TabPagesIntro } from '@/src/components/layout/TabPagesIntro';
 import { ThemeProvider } from '@/src/components/ThemeProvider';
 import { ThemeScript } from '@/src/components/ThemeScript';
 import { HomeEnterAnimationProvider } from '@/src/contexts/HomeEnterAnimationContext';
@@ -76,10 +77,8 @@ const satisfy = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'Vassili Prokopenko',
-    template: '%s — Vassili Prokopenko',
-  },
+  // The tab says this on every page, so pages don't set their own title.
+  title: 'Vassili Prokopenko',
   description:
     'Portfolio of Vassili Prokopenko, a multidisciplinary product, brand, and web designer creating digital products, visual systems, and interactive experiences.',
   authors: [{ name: 'Vassili Prokopenko', url: SITE_URL }],
@@ -120,6 +119,7 @@ export default function RootLayout({
           <HomeEnterAnimationProvider>
             <ConditionalNav />
             <MainContentShell>
+              <TabPagesIntro />
               <div className="flex-1">{children}</div>
               <Footer />
             </MainContentShell>

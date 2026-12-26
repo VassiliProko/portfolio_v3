@@ -44,3 +44,6 @@ public/images/optimized/unused-assets
 
 # figma tokens
 design-tokens/
+
+# local dev toolbar (Agentation)
+/instrumentation-client.js

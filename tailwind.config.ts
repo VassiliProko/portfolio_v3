@@ -67,7 +67,6 @@ const config: Config = {
   				board: 'var(--color-jetpacks-board-bg)',
 				'tag-bg': 'var(--color-jetpacks-tag-bg)',
 				'tag-text': 'var(--color-jetpacks-tag-text)',
-				silhouette: 'var(--color-jetpacks-silhouette-bg)',
   			},
 			'prettify-minerva': {
 				'logo-bg': 'var(--color-prettify-minerva-logo-bg)',
