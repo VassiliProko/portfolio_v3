@@ -13,6 +13,8 @@ const SIZES = {
   'english-topics': [1440, 535],
   'days-until-exam': [358, 200],
   'goal-score': [358, 200],
+  'study-days': [1072, 252],
+  'study-plan': [1000, 628],
   'time-left': [768, 304],
   'time-split': [944, 540],
   topic: [1440, 486],
@@ -23,22 +25,19 @@ const SIZES = {
 type Card = { name: keyof typeof SIZES; left: number; top: number; width: number; rotate: number };
 
 /**
- * Three depths: a faded row around the edges, a layer a step back, and the cards up front.
+ * Each card shows up once. Three depths: a faded pair along the bottom, a layer a step back, and the cards up front.
  * Position and width are shares of the 16:9 board.
  */
 const FAR: Card[] = [
-  { name: 'activity', left: -9, top: -6, width: 30, rotate: -8 },
-  { name: 'week-streak', left: 85, top: 57, width: 21, rotate: 9 },
-  { name: 'english-accuracy', left: -5, top: 82, width: 23, rotate: 7 },
-  { name: 'totals', left: 36, top: 90, width: 36, rotate: -3 },
-  { name: 'topic', left: 75, top: 86, width: 30, rotate: -7 },
+  { name: 'study-days', left: 46, top: 87, width: 30, rotate: -3 },
+  { name: 'study-plan', left: 77, top: 85, width: 25, rotate: -7 },
 ];
 const MIDDLE: Card[] = [
   { name: 'totals', left: 38, top: 8, width: 38, rotate: 1.5 },
   { name: 'time-left', left: 78, top: 5, width: 19, rotate: -5 },
   { name: 'time-split', left: 74, top: 27, width: 24, rotate: 4 },
   { name: 'english-topics', left: -5, top: 43, width: 33, rotate: 4 },
-  { name: 'topic', left: 15, top: 68, width: 35, rotate: -3 },
+  { name: 'topic', left: 12, top: 70, width: 35, rotate: -3 },
 ];
 const FRONT: Card[] = [
   { name: 'activity', left: 27, top: 30, width: 46, rotate: -1.5 },
@@ -97,7 +96,7 @@ export function AnalyticsPile() {
   return (
     <div
       role="img"
-      aria-label="Analytics cards at different depths: activity, streaks, accuracy, totals, timing and weak topics"
+      aria-label="Analytics cards at different depths: activity, streaks, accuracy, totals, timing, weak topics and the study plan"
       className="relative aspect-square w-full overflow-hidden rounded-[8px] bg-surface-1 md:aspect-video"
     >
       {/* Wider than the frame on narrow screens, so the cards stay readable and run off the sides. */}

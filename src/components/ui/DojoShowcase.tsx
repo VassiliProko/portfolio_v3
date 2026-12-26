@@ -48,34 +48,6 @@ function PausableTile({ label, pauseLabel, className, tileRef, paused, onPausedC
   );
 }
 
-/** Four icons on the RevisionDojo background, at the same spots as the home page preview. */
-export function DojoIconBanner() {
-  return (
-    <div
-      role="img"
-      aria-label="Four RevisionDojo icons: textbook, essay marker, target and flashcards"
-      className="relative aspect-video w-full overflow-hidden rounded-[8px]"
-    >
-      <Image
-        src="/images/optimized/home/highlight-dojo-bg.webp"
-        alt=""
-        fill
-        sizes="(max-width: 1280px) 100vw, 1100px"
-        className="object-cover"
-      />
-      {[0, 1, 2, 3].map((index) => (
-        <div
-          key={index}
-          className="absolute top-[37.65%] aspect-square w-[13.9%]"
-          style={{ left: `${17.85 + index * 16.8}%` }}
-        >
-          <Image src={`/images/optimized/home/highlight-dojo-icon-${index + 1}.webp`} alt="" fill sizes="160px" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
 const ICON_POOL = [
   'flashcards', 'question-bank', 'videos', 'glossary', 'lessons', 'mistakes', 'notes', 'past-papers',
   'exam-builder', 'databook', 'vocab-practice', 'cheatsheets', 'predicted-papers', 'textbook',
@@ -128,11 +100,12 @@ export function DojoIconSwapTile() {
       tileRef={ref}
       label="RevisionDojo icons changing three at a time"
       pauseLabel="icon animation"
-      className="flex items-center justify-center bg-surface-1"
+      className="flex items-center justify-center bg-surface-1 [container-type:inline-size]"
       paused={paused}
       onPausedChange={setPaused}
     >
-      <div className="grid w-[72%] grid-cols-3 gap-[6%]">
+      {/* A share of the tile's width: a percentage gap would come out smaller between the rows. */}
+      <div className="grid w-[72%] grid-cols-3 gap-[4.32cqw]">
         {iconsAt(tick).map((icon, slot) => {
           const name = ICON_POOL[icon];
           const { direction } = SWAP_GROUPS.find((group) => group.slots.includes(slot))!;
@@ -258,7 +231,7 @@ export function DojoBadgeFanTile() {
           // The charcoal badge needs an edge against the dark tile.
           className={cn(
             'absolute left-1/2 top-1/2 h-auto w-[24cqw] rounded-full',
-            badge === 'upvote' && 'dark:shadow-[0_0_0_1px_#52525b]',
+            badge === 'upvote' && 'dark:shadow-[0_0_0_2px_#85858f]',
           )}
           style={fanStyle(fanOffset(index, 0))}
         />

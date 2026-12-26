@@ -25,6 +25,41 @@ type LinkPreviewProps = {
   text: string;
 };
 
+/** Keeps the card's image downloaded and decoded, so it is there on the card's first frame. */
+function usePreloadedImage(src: string) {
+  const image = React.useRef<HTMLImageElement | null>(null);
+
+  const preload = React.useCallback(() => {
+    if (image.current) return;
+    const img = new window.Image();
+    img.fetchPriority = 'low';
+    img.src = src;
+    img.decode().catch(() => {
+      // Let the next hover try again.
+      image.current = null;
+    });
+    image.current = img;
+  }, [src]);
+
+  React.useEffect(() => {
+    // Cards never open on touch, so phones skip the download.
+    if (!window.matchMedia('(any-hover: hover)').matches) return;
+    // Once the page itself has loaded, so it never competes with what is on screen.
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(preload, 200);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('load', start);
+    };
+  }, [preload]);
+
+  return preload;
+}
+
 /** A link inside a sentence: logo and name on a tight background. Hover or keyboard focus opens a small card about it. */
 export const LinkPreview: React.FC<LinkPreviewProps> = ({ href, name, logoSrc, imageSrc, site, text }) => {
   const textId = React.useId();
@@ -34,6 +69,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ href, name, logoSrc, i
   const [offsetX, setOffsetX] = React.useState(0);
   const [above, setAbove] = React.useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const preloadImage = usePreloadedImage(imageSrc);
 
   React.useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -67,7 +103,9 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ href, name, logoSrc, i
       className="relative inline-flex h-7 items-center align-top"
       // Mouse only: on touch, a tap just follows the link.
       onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') schedule(show, OPEN_DELAY_MS);
+        if (event.pointerType !== 'mouse') return;
+        preloadImage();
+        schedule(show, OPEN_DELAY_MS);
       }}
       onPointerLeave={() => schedule(() => setOpen(false), CLOSE_DELAY_MS)}
     >
@@ -104,11 +142,11 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ href, name, logoSrc, i
             exit={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.98 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="flex flex-col gap-1 rounded-xl bg-surface-2 p-1">
-              <span className="relative block aspect-[5/3] overflow-hidden rounded-lg bg-surface-3">
-                <Image src={imageSrc} alt="" fill loading="eager" className="object-cover" sizes="300px" />
+            <span className="flex flex-col rounded-xl bg-surface-2 p-1">
+              <span className="relative block aspect-[5/3] overflow-hidden rounded-t-lg bg-surface-3">
+                <Image src={imageSrc} alt="" fill loading="eager" decoding="sync" className="object-cover" sizes="300px" />
               </span>
-              <span className="flex flex-col gap-3 rounded-lg bg-background p-4">
+              <span className="flex flex-col gap-3 rounded-b-lg bg-background p-4">
                 <span className="flex items-center gap-3">
                   <Image src={logoSrc} alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg" />
                   <span className="flex min-w-0 flex-col text-sm leading-5">

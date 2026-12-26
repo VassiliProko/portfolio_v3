@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { MoreProjects } from '@/src/components/layout/MoreProjects';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { PausableVideo } from '@/src/components/ui/PausableVideo';
 import { CaseStudyImage } from '@/src/components/ui/CaseStudyImage';
@@ -20,7 +21,6 @@ const dojoIconsJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: 'RevisionDojo Icons',
   description:
     'Icon system revamp for RevisionDojo, the world\'s largest IB platform used by 650k+ students.',
   alternates: {
@@ -83,6 +83,7 @@ export default function DojoIconsCaseStudyPage() {
       <DojoCourseworkRiveGrid />
       <DojoBadgeGrid />
       <DojoRankedBadgeGrid />
+      <MoreProjects title="See more" current="/dojo-icons" />
       </CaseStudyLayout>
     </>
   );

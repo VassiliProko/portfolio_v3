@@ -51,18 +51,18 @@ type JetpacksWavingAnimationProps = {
 };
 
 /** A speech bubble with its tail at the bottom right. Longer lines wrap and grow up and to the left.
- *  It sits high enough to clear the chick's crest when it leans over to wave. */
+ *  Everything is sized by the chick's width, so the two scale together. It sits high enough to clear the chick's crest when it leans over to wave. */
 function SpeechBubble({ text, still }: { text: string; still: boolean }) {
   return (
     <motion.div
-      className="pointer-events-none absolute bottom-[95%] right-[28%] w-max lg:right-[45%] origin-bottom-right whitespace-pre rounded-[18px] bg-white px-4 py-2 text-center font-sans text-sm font-bold leading-tight text-[#18181b] md:rounded-[20px] md:text-lg md:leading-tight"
+      className="pointer-events-none absolute bottom-[95%] right-[45%] w-max origin-bottom-right whitespace-pre rounded-[1.2em] bg-white px-[1em] py-[0.55em] text-center font-sans text-[length:max(14px,9cqw)] font-bold leading-tight text-[#18181b]"
       initial={{ opacity: 0, scale: still ? 1 : 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
     >
       {balance(text)}
       {/* Leans to the right, down to a tip that the round line joins soften. */}
-      <svg aria-hidden viewBox="0 0 24 20" className="absolute right-3 top-[calc(100%-5px)] h-5 w-6">
+      <svg aria-hidden viewBox="0 0 24 20" className="absolute right-[0.85em] top-[calc(100%-0.4em)] h-[1em] w-[1.2em]">
         <path d="M3 3H20.5L19.5 16.5Z" className="fill-white stroke-white" strokeWidth="5" strokeLinejoin="round" />
       </svg>
     </motion.div>
@@ -122,7 +122,7 @@ export function JetpacksWavingTile({ className, talks = false }: JetpacksWavingT
         className={cn(
           'relative aspect-square w-full max-w-[185px] sm:max-w-[218px] md:max-w-[252px]',
           // Leaves room for the bubble above.
-          talks && 'top-[5%] max-w-[52%] sm:max-w-[62%]',
+          talks && '[container-type:inline-size] top-[5%] max-w-[52%] sm:max-w-[62%]',
         )}
       >
         {talks ? (

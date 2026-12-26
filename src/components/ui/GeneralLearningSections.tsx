@@ -3,18 +3,18 @@ import Image from 'next/image';
 import { Folder, Link } from '@phosphor-icons/react/dist/ssr';
 import {
   DojoBadgeFanTile,
-  DojoIconBanner,
   DojoIconSwapTile,
   DojoRiveTile,
 } from '@/src/components/ui/DojoShowcase';
-import { MathsGenieGiftCardTile, OnePrepTrialTile } from '@/src/components/ui/BrandMotionTiles';
+import { DojoIconCarousel } from '@/src/components/ui/DojoIconCarousel';
+import { MathsGenieGiftCardTile, OnePrepTrialTile, PreppyLoveTile } from '@/src/components/ui/BrandMotionTiles';
 import { JetpacksChatBoard } from '@/src/components/ui/JetpacksChatBoard';
 import { JetpacksPlanBoard } from '@/src/components/ui/JetpacksPlanBoard';
 import { JetpacksShowcaseLockup } from '@/src/components/ui/JetpacksShowcaseLockup';
 import { JetpacksEvolutionBoard } from '@/src/components/ui/JetpacksEvolutionBoard';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
+import { MEDIA_GAP_CLASS, SectionHeader } from '@/src/components/ui/CaseStudySection';
 import { CaseStudyText } from '@/src/components/ui/CaseStudyText';
-import { sectionIdFromLabel } from '@/src/utils/section-id';
 import { HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS } from '@/src/components/ui/homeIntroMotion';
 import { SmoothAnchor } from '@/src/components/ui/SmoothAnchor';
 import onePrepStyles from '@/src/components/ui/OnePrepTouchpoints.module.css';
@@ -24,50 +24,12 @@ import styles from './GeneralLearningSections.module.css';
 
 const ASSETS = '/images/optimized/generallearning';
 
-/** Tighter than the gap between case study blocks, so a project's visuals read as one set. */
-const MEDIA_GAP_CLASS = 'gap-2 md:gap-4';
-
-/** Header with its paragraph directly underneath, starting at the left edge like the overview. */
-function SectionHeader({
-  title,
-  as: Tag = 'h2',
-  children,
-}: {
-  title: string;
-  as?: 'h2' | 'h3';
-  children: React.ReactNode;
-}) {
-  return (
-    <header className="flex flex-col gap-2xs">
-      {Tag === 'h3' ? (
-        // Sub-headings are in the text face: mono is kept for section headers.
-        <h3 id={sectionIdFromLabel(title)} className="type-subheading m-0 scroll-mt-20 text-text">
-          {title}
-        </h3>
-      ) : (
-        <CaseStudyHeading title={title} />
-      )}
-      <CaseStudyText>{children}</CaseStudyText>
-    </header>
-  );
-}
-
-export function ProjectHeading({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="pb-2xs pt-2xl md:pt-4xl">
-      <SectionHeader title={title}>
-        <p>{children}</p>
-      </SectionHeader>
-    </div>
-  );
-}
-
 const PROJECTS: { href: `#${string}`; name: string; brands?: string[]; body: string }[] = [
   {
     href: '#bringing-students-back',
     name: 'Bringing students back',
     brands: ['OnePrep'],
-    body: 'Onboarding, reminders and a weekly email to bring students back.',
+    body: 'A new first launch, a reminder prompt and a weekly email.',
   },
   {
     href: '#designing-a-new-brand',
@@ -78,7 +40,7 @@ const PROJECTS: { href: `#${string}`; name: string; brands?: string[]; body: str
   {
     href: '#icons-badges-and-animation',
     name: 'Icons, badges and animation',
-    body: 'Creating under a cohesive visual language.',
+    body: '50+ icons and badges for RevisionDojo, some animated in Rive.',
   },
 ];
 
@@ -121,9 +83,8 @@ export function BrandContext({ title }: { title: string }) {
       <div className="py-md md:py-lg">
         <SectionHeader title={title}>
           <p>
-            I was the sole full-time designer during the majority of my internship, so I had to juggle designing between
-            all of these brands at once. Each brand had its own mascot and target audience which I had to be mindful of, I
-            also helped design the mascot for Jetpacks, a new AI-powered study space.
+            For most of my internship I was the only full-time designer, so I had to juggle designing for four brands at once.
+            Each had its own mascot and target audience to be mindful of.
           </p>
         </SectionHeader>
       </div>
@@ -216,10 +177,9 @@ export function WeeklyEmail({ title }: { title: string }) {
     <section aria-label={title} className="flex flex-col gap-md pt-xl md:pt-3xl">
       <SectionHeader as="h3" title={title}>
         <p>
-          The last piece is the weekly email, which is the one reminder that arrives whether or not a student opens the app.
-          OnePrep already tracked accuracy, streaks, timing and weak topics, but sending all of it would have been another page
-          to study, not a reason to come back. I cut it to three stats, one chart and four study days. The top half looks back at
-          last week, and the bottom half turns it into a plan for the next one, so the email ends with something to do.
+          OnePrep tracks plenty about each student, but a report full of stats doesn’t tell someone who’s fallen behind
+          where to start. I cut it down to where they stand (three stats and one chart) and what to do next (four
+          planned study days), so getting back into it takes one email, not a decision.
         </p>
       </SectionHeader>
       {/* Everything there was to send, directly above what was sent. */}
@@ -281,7 +241,7 @@ export function JetpacksShowcase({ title }: { title: string }) {
 export function DojoShowcase({ title }: { title: string }) {
   return (
     <section aria-label={title} className={cn('flex flex-col', MEDIA_GAP_CLASS)}>
-      <DojoIconBanner />
+      <DojoIconCarousel />
       <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
         <DojoIconSwapTile />
         <DojoBadgeFanTile />
@@ -297,8 +257,7 @@ export function BrandMotionShowcase({ title }: { title: string }) {
     <section aria-label={title} className="flex flex-col gap-md pt-xl md:pt-3xl">
       <SectionHeader as="h3" title={title}>
         <p>
-          I wanted getting Pro to feel like being given a present, from picking a gift card for someone to watching your own
-          gift open.
+          How might we make gift-giving an enjoyable experience, rather than one that feels like a checkout?
         </p>
       </SectionHeader>
       <div className={cn('grid grid-cols-1 sm:grid-cols-2', MEDIA_GAP_CLASS)}>
@@ -339,7 +298,7 @@ export function SideQuest({ title }: { title: string }) {
         <figcaption>
           <CaseStudyText>
             <p>
-              I gave a design engineering demo to 60+ people at the{' '}
+              I also gave a design engineering demo to 60+ people at the{' '}
               <a
                 href="https://www.linkedin.com/feed/update/urn:li:activity:7497843694407188499/"
                 target="_blank"
@@ -347,8 +306,8 @@ export function SideQuest({ title }: { title: string }) {
                 className={cn(HOME_INTRO_SUBTITLE_LINK_FOCUS_CLASS, 'text-text-muted underline-offset-2 hover:underline focus-visible:underline')}
               >
                 RevisionDojo x Lovable design workshop
-              </a>
-              , sharing a bit on designing in this AI era.
+              </a>{' '}
+              and talked about designing in the AI era.
             </p>
           </CaseStudyText>
         </figcaption>
@@ -359,14 +318,17 @@ export function SideQuest({ title }: { title: string }) {
 
 export function Reflection({ title }: { title: string }) {
   return (
-    <section aria-label={title} className="pt-2xl md:pt-4xl">
+    <section aria-label={title} className="flex flex-col gap-6 pt-2xl md:gap-10 md:pt-4xl">
       <SectionHeader title={title}>
         <p>
-          I learned that [TODO: your main lesson about designing for retention]. Moving between product screens and
-          illustration taught me [TODO: what it taught you]. If I did the weekly email again, I would [TODO: what you
-          would change]. Next, I want to [TODO: what you want to get better at].
+          I’m super grateful for this internship, and for the trust and autonomy I had to ship quality work. It was my
+          first taste of working at a startup, and it left me craving more. I learned a lot in a short time and look
+          forward to bringing that pace and sense of ownership to my next team. One thing I do regret was not diving
+          deeper into the breadth of data each platform collected, which could have informed better design decisions.
+          Regardless, this experience was a W.
         </p>
       </SectionHeader>
+      <PreppyLoveTile />
     </section>
   );
 }

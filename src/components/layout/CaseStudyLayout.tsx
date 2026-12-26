@@ -61,6 +61,7 @@ export interface CaseStudyLayoutProps {
     skills?: string;
     time?: string;
     location?: string;
+    type?: string;
     /** Supports links / multi-line team credits */
     team?: React.ReactNode;
   };
@@ -252,7 +253,7 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
     trackEvent('project_viewed', { project });
   }, [project]);
 
-  const hasMeta = meta && (meta.duration ?? meta.role ?? meta.tools ?? meta.skills ?? meta.time ?? meta.location ?? meta.team);
+  const hasMeta = meta && (meta.duration ?? meta.role ?? meta.tools ?? meta.skills ?? meta.time ?? meta.location ?? meta.type ?? meta.team);
   const hasDefaultHero = Boolean(heroVideoSrc || heroVideoEmbedUrl || heroImageSrc);
   const hasHero = Boolean(hero ?? hasDefaultHero);
   const hasLinks = Boolean(websiteUrl ?? githubUrl);
@@ -273,12 +274,13 @@ export const CaseStudyLayout: React.FC<CaseStudyLayoutProps> = ({
   const metaEntries = hasMeta
     ? ([
         meta.role ? { label: 'Role', value: meta.role } : null,
-        meta.team ? { label: 'Team', value: meta.team } : null,
         meta.tools ? { label: 'Tools', value: meta.tools } : null,
         meta.duration ? { label: 'Duration', value: meta.duration } : null,
         meta.skills ? { label: 'Skills', value: meta.skills } : null,
         meta.time ? { label: 'Time', value: meta.time } : null,
         meta.location ? { label: 'Location', value: meta.location } : null,
+        meta.type ? { label: 'Type', value: meta.type } : null,
+        meta.team ? { label: 'Team', value: meta.team } : null,
       ].filter(Boolean) as { label: string; value: React.ReactNode }[])
     : [];
 

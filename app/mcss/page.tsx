@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { MoreProjects } from '@/src/components/layout/MoreProjects';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { JsonLd } from '@/src/components/JsonLd';
 import { PosterCarousel } from '@/src/components/ui/PosterCarousel';
@@ -18,7 +19,6 @@ const mcssJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: "McGill Chinese Students' Society",
   description: 'Website and graphics for McGill’s Chinese student community.',
   alternates: {
     canonical: '/mcss',
@@ -107,6 +107,7 @@ export default function MCSSCaseStudyPage() {
         />
         <CaseStudyHeading title="Posters" />
         <PosterCarousel posters={POSTERS} />
+        <MoreProjects title="See more" current="/mcss" />
       </CaseStudyLayout>
     </>
   );

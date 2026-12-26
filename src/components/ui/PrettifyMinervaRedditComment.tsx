@@ -46,7 +46,7 @@ export const PrettifyMinervaRedditComment: React.FC<PrettifyMinervaRedditComment
     <figure
       className={cn(
         'flex w-full flex-col text-left',
-        caseStudyCaptionFigureGapClass('section'),
+        caseStudyCaptionFigureGapClass('compact'),
         className
       )}
     >
@@ -67,7 +67,7 @@ export const PrettifyMinervaRedditComment: React.FC<PrettifyMinervaRedditComment
           </footer>
         </blockquote>
       </div>
-      <CaseStudyCaption caption={subtitle} captionLayout="section" />
+      <CaseStudyCaption caption={subtitle} captionLayout="compact" />
     </figure>
   );
 };

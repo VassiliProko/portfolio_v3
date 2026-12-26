@@ -20,7 +20,9 @@ const DOT: Record<DotState, TargetAndTransition> = {
   shrinks: { opacity: 1, scale: [1, 0.55, 0.8, 0.4, 0.6, 0.35], y: 0 },
 };
 
-const LEAVE_S = { drops: 0.6, fades: 1.1, shrinks: 1.6 };
+const LEAVE_S = { drops: 0.48, fades: 0.88, shrinks: 1.28 };
+/** The gap between one student leaving and the next. */
+const STAGGER_S = 0.056;
 
 /** Where students slip away, and the part of the work that answers it. */
 const LEAKS: {
@@ -37,9 +39,9 @@ const LEAKS: {
 
 /** Step 0 is everyone. Each step after it, one column loses students, and the columns after it lose them too. */
 const LAST_STEP = LEAKS.length;
-const FULL_MS = 1400;
-const LEAVE_MS = 2100;
-const HOLD_MS = 5000;
+const FULL_MS = 1120;
+const LEAVE_MS = 1680;
+const HOLD_MS = 4000;
 
 function stepDuration(step: number) {
   if (step === 0) return FULL_MS;
@@ -89,10 +91,10 @@ export function RetentionLeak() {
                           : leavesHere
                             ? {
                                 duration: LEAVE_S[leak.exit],
-                                delay: order * 0.07,
+                                delay: order * STAGGER_S,
                                 ease: leak.exit === 'drops' ? 'easeIn' : 'easeInOut',
                               }
-                            : { duration: 0.35, delay: order * 0.07, ease: 'easeOut' }
+                            : { duration: 0.28, delay: order * STAGGER_S, ease: 'easeOut' }
                       }
                     />
                   </span>

@@ -231,7 +231,7 @@ function Phone({ reminding, still }: { reminding: boolean; still: boolean }) {
 const MOMENTS = [
   {
     title: 'Launch screen',
-    body: 'A new student opens the app knowing nothing about it, and a sign-up wall asks for commitment before it gives any reason to make it. I rebuilt the first launch to show the product working: one feature per screen, each in a real walkthrough, with sign up one tap away on all five. Students see what they’d get before they’re asked to join.',
+    body: 'A new student opens the app knowing nothing about it, and a sign-up wall asks for commitment before it gives any reason to make it. I rebuilt the first launch to show the product working: five screens, one feature each, shown in a real walkthrough. Sign up stays one tap away throughout.',
   },
   {
     title: 'Reminders',

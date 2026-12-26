@@ -41,7 +41,7 @@ const IntroSubtitle: React.FC = () => (
       href="https://www.mcgill.ca/"
       name="McGill University"
       logoSrc="/images/optimized/about/education-mcgill.svg"
-      imageSrc="/images/optimized/about/mcgill.jpg"
+      imageSrc="/images/optimized/link-previews/mcgill.webp"
       site="mcgill.ca"
       text="where I frolick and larp"
     />
@@ -50,7 +50,7 @@ const IntroSubtitle: React.FC = () => (
       href="https://www.generallearning.com/"
       name="General Learning"
       logoSrc="/images/optimized/about/experience-general-learning.png"
-      imageSrc="/images/optimized/home/highlight-general-learning-v3.webp"
+      imageSrc="/images/optimized/link-previews/general-learning.webp"
       site="generallearning.com"
       text="a cool edtech startup"
     />

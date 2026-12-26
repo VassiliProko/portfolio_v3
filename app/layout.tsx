@@ -77,10 +77,8 @@ const satisfy = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'Vassili Prokopenko',
-    template: '%s — Vassili Prokopenko',
-  },
+  // The tab says this on every page, so pages don't set their own title.
+  title: 'Vassili Prokopenko',
   description:
     'Portfolio of Vassili Prokopenko, a multidisciplinary product, brand, and web designer creating digital products, visual systems, and interactive experiences.',
   authors: [{ name: 'Vassili Prokopenko', url: SITE_URL }],

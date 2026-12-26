@@ -61,8 +61,8 @@
 
 :global(.dark) .brandTile::before { filter: brightness(0.6); }
 
-/* Depth in the analytics pile: the middle cards sit back in the shade, the front ones lift off it. */
-.middleCard { filter: brightness(0.95) opacity(0.8); }
+/* Depth in the analytics pile: the middle cards are a little faded (shaded in dark mode), the front ones lift off the board. */
+.middleCard { filter: opacity(0.8); }
 .frontCard { filter: drop-shadow(0 4px 10px rgb(0 0 0 / 6%)); }
 
 :global(.dark) .middleCard { filter: brightness(0.68); }

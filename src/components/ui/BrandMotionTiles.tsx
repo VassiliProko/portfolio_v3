@@ -3,6 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion, useInView, useReducedMotion } from 'motion/react';
+import { Alignment } from '@rive-app/react-canvas';
 import { TILE_CLASS } from '@/src/components/ui/DojoShowcase';
 import { PauseButton } from '@/src/components/ui/PauseButton';
 import { ShowcaseRivePreview } from '@/src/components/ui/ShowcaseRivePreview';
@@ -91,6 +92,39 @@ export function OnePrepTrialTile() {
         <ShowcaseRivePreview riveSrc="/other/pro_trial_unlock.riv" backgroundSrc={background} ariaLabel={label} paused={paused} />
       )}
       <PauseButton paused={paused} onToggle={() => setPaused((value) => !value)} label="trial animation" />
+    </div>
+  );
+}
+
+/** How long it sits still between plays. */
+const PREPPY_REST_MS = 2000;
+
+/**
+ * OnePrep's mascot sending some love, as a sign-off at the end of the case study. It plays once, rests, then goes
+ * again. This copy of the .riv differs from the original: its timeline runs at 0.75 speed, and the last small heart
+ * fades out by the final frame (114), so none hangs in the air during the rest. Redo both if it is re-exported.
+ */
+export function PreppyLoveTile() {
+  const still = Boolean(useReducedMotion());
+  const [paused, setPaused] = React.useState(false);
+  const label = 'Preppy, the OnePrep mascot, sending hearts';
+
+  return (
+    <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-[8px] bg-surface-1 sm:aspect-[5/2]">
+      {still ? (
+        <StillMascot brand="oneprep" label={label} />
+      ) : (
+        <div role="img" aria-label={label} className="absolute inset-[12%]">
+          <ShowcaseRivePreview
+            riveSrc="/rive/preppy-love.riv"
+            restMs={PREPPY_REST_MS}
+            ariaLabel={label}
+            riveAlignment={Alignment.Center}
+            paused={paused}
+          />
+        </div>
+      )}
+      <PauseButton paused={paused} onToggle={() => setPaused((value) => !value)} label="Preppy animation" />
     </div>
   );
 }

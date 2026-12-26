@@ -51,6 +51,8 @@ type ShowcaseRivePreviewProps = {
   playbackMode?: ShowcaseRivePlaybackMode;
   /** Freezes the animation where it is. */
   paused?: boolean;
+  /** Rests this long after each time through. Plays the file's first timeline by itself, not its state machine. */
+  restMs?: number;
   className?: string;
 };
 
@@ -135,8 +137,13 @@ const resolveEntryThenLoopOnce = (rive: Rive): ResolvedRivePlayback | null => {
 
 const resolvePlayback = (
   rive: Rive,
-  mode: ShowcaseRivePlaybackMode,
+  mode: ShowcaseRivePlaybackMode | 'timeline',
 ): ResolvedRivePlayback | null => {
+  // Only a timeline tells us when it loops, which is when a rest starts.
+  if (mode === 'timeline' && rive.animationNames[0]) {
+    return { target: { kind: 'animation', name: rive.animationNames[0] }, artboard: pickArtboardWithContent(rive) };
+  }
+
   if (mode === 'entry-then-loop-once') {
     return resolveEntryThenLoopOnce(rive);
   }
@@ -165,6 +172,7 @@ type ShowcaseRiveCanvasProps = {
   riveAlignment: Alignment;
   isDarkMode: boolean;
   paused: boolean;
+  restMs: number;
 };
 
 const applyDarkModeInput = (rive: Rive, isDarkMode: boolean) => {
@@ -187,6 +195,7 @@ const ShowcaseRiveCanvas: React.FC<ShowcaseRiveCanvasProps> = ({
   riveAlignment,
   isDarkMode,
   paused,
+  restMs,
 }) => {
   const playbackConfig =
     playback.target.kind === 'stateMachine'
@@ -221,6 +230,33 @@ const ShowcaseRiveCanvas: React.FC<ShowcaseRiveCanvasProps> = ({
     if (paused) rive.pause();
     else rive.play();
   }, [rive, paused]);
+
+  // Pausing by hand clears the rest, and playing again carries straight on.
+  useEffect(() => {
+    if (!rive || !autoplay || paused || !restMs) return;
+    let timer: number | undefined;
+    let frame = 0;
+    let active = true;
+    const rest = () => {
+      rive.pause();
+      // Back to the exact first frame, as a late frame lands a little past it. Waits for the current draw to end.
+      queueMicrotask(() => {
+        if (active) rive.scrub(rive.animationNames[0], 0);
+      });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        // On a fresh frame, as Rive reads the page's animation clock, which can be stale after a rest.
+        frame = requestAnimationFrame(() => rive.play());
+      }, restMs);
+    };
+    rive.on(EventType.Loop, rest);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      rive.off(EventType.Loop, rest);
+    };
+  }, [rive, autoplay, paused, restMs]);
 
   useEffect(() => {
     const followUp = playback.followUpAnimation;
@@ -309,7 +345,7 @@ const ShowcaseRiveCanvas: React.FC<ShowcaseRiveCanvasProps> = ({
 type ShowcaseRiveProbeProps = {
   riveSrc: string;
   artboard?: string;
-  playbackMode: ShowcaseRivePlaybackMode;
+  playbackMode: ShowcaseRivePlaybackMode | 'timeline';
   onArtboardNeeded: (artboard: string) => void;
   onResolved: (playback: ResolvedRivePlayback | null) => void;
 };
@@ -367,6 +403,7 @@ const ShowcaseRivePreviewContent: React.FC<ShowcaseRivePreviewProps> = ({
   riveOffsetY = 0,
   playbackMode = 'entry-loop',
   paused = false,
+  restMs = 0,
   className,
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -377,6 +414,7 @@ const ShowcaseRivePreviewContent: React.FC<ShowcaseRivePreviewProps> = ({
   );
   const [probeArtboard, setProbeArtboard] = useState<string | undefined>(undefined);
   const [playback, setPlayback] = useState<ResolvedRivePlayback | null | undefined>(undefined);
+  const mode = restMs ? 'timeline' : playbackMode;
 
   return (
     <div
@@ -388,7 +426,7 @@ const ShowcaseRivePreviewContent: React.FC<ShowcaseRivePreviewProps> = ({
           key={`${riveSrc}-${probeArtboard ?? 'initial-artboard'}`}
           riveSrc={riveSrc}
           artboard={probeArtboard}
-          playbackMode={playbackMode}
+          playbackMode={mode}
           onArtboardNeeded={setProbeArtboard}
           onResolved={setPlayback}
         />
@@ -422,6 +460,7 @@ const ShowcaseRivePreviewContent: React.FC<ShowcaseRivePreviewProps> = ({
             riveAlignment={riveAlignment}
             isDarkMode={theme === 'dark'}
             paused={paused}
+            restMs={restMs}
           />
         ) : null}
       </div>

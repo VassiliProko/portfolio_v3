@@ -35,8 +35,8 @@ const PHOTOS: TimelinePhoto[] = [
     src: '/images/optimized/about/about.jpg',
     position: '50% 35%',
     clipPosition: '50% 38%',
-    name: 'Vassili Prokopenko',
-    description: '',
+    name: 'Spring 2026',
+    description: 'Yunnan, China',
     alt: 'Vassili Prokopenko',
     width: 1900,
     height: 1140,
@@ -47,8 +47,8 @@ const PHOTOS: TimelinePhoto[] = [
     src: '/images/optimized/about/fall-hike.jpg',
     position: '50% 100%',
     clipPosition: '72% 75%',
-    name: 'Fall Hike',
-    description: '',
+    name: 'Fall 2026',
+    description: 'McGill Gault Reserve',
     alt: 'Friends walking down a forest trail under yellow fall leaves',
     width: 1920,
     height: 1080,
@@ -59,7 +59,7 @@ const PHOTOS: TimelinePhoto[] = [
     src: '/images/optimized/about/hk.jpg',
     position: '50% 70%',
     clipPosition: '47% 59%',
-    name: 'Hong Kong',
+    name: 'Victoria Harbour',
     description:
       'Spent an incredible year studying in Hong Kong',
     width: 992,
@@ -95,8 +95,8 @@ const PHOTOS: TimelinePhoto[] = [
     src: '/images/optimized/about/front-camera.jpg',
     position: '50% 55%',
     clipPosition: '50% 56%',
-    name: 'Caught on Camera',
-    description: '',
+    name: 'Sandwicherie VIET épicerie',
+    description: 'Caught on camera',
     alt: 'Security camera view of two people at a table in a small Vietnamese restaurant',
     width: 949,
     height: 1166,
@@ -139,7 +139,7 @@ export const AboutSection: React.FC = () => {
                 href="https://hkust.edu.hk/"
                 name="HKUST"
                 logoSrc="/images/optimized/about/education-hkust.svg"
-                imageSrc="/images/optimized/about/usthing.jpg"
+                imageSrc="/images/optimized/link-previews/hkust.webp"
                 site="hkust.edu.hk"
                 text="a year of lovely memories"
               />
@@ -151,7 +151,7 @@ export const AboutSection: React.FC = () => {
                 href="https://www.claudebuildersmcgill.ca/hackathon"
                 name="Claude Builder Club"
                 logoSrc="/images/optimized/about/community-claude.jpeg"
-                imageSrc="/images/optimized/home/highlight-cbc-hacks.webp"
+                imageSrc="/images/optimized/link-previews/claude-builder-club.webp"
                 site="claudebuildersmcgill.ca"
                 text="a community of builders"
               />{' '}

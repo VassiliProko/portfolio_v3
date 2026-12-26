@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getPopdownRevealProps } from '@/src/components/ui/PopdownReveal';
 import { useReducedMotion } from 'motion/react';
 import { cn } from '@/src/utils/cn';
+import { ClaudeBuilderClubPreview } from '@/src/components/layout/ClaudeBuilderClubPreview';
 import { GeneralLearningPreview } from '@/src/components/layout/GeneralLearningPreview';
 import { PrettifyMinervaPreview } from '@/src/components/layout/PrettifyMinervaPreview';
 
@@ -17,6 +18,8 @@ type HighlightedProject = {
   tint: string;
   /** Still card art (16:9). */
   image: string;
+  /** Shows a "WIP" tag on the cover. */
+  wip?: boolean;
   /** Plays over the cover while the card is hovered or keyboard-focused. */
   Preview?: React.FC<{ active: boolean }>;
 };
@@ -31,19 +34,21 @@ export const HIGHLIGHTED_PROJECTS: HighlightedProject[] = [
     Preview: GeneralLearningPreview,
   },
   {
-    title: 'Claude Builder Club',
-    description: 'Building McGill University’s premier AI hackathon',
-    href: '/claudebuilderclub',
-    tint: 'var(--color-highlight-cbc)',
-    image: '/images/optimized/home/highlight-cbc-hacks.webp',
-  },
-  {
     title: 'Prettify Minerva',
     description: 'Shipping a browser extension improving McGill’s central information portal・200+ WAU',
     href: '/prettify-minerva',
     tint: 'var(--color-highlight-prettify-minerva)',
     image: '/images/optimized/home/highlight-prettify-minerva-v2.webp',
     Preview: PrettifyMinervaPreview,
+  },
+  {
+    title: 'Claude Builder Club',
+    description: 'Designing McGill University’s premier AI hackathon',
+    href: '/claudebuilderclub',
+    tint: 'var(--color-highlight-cbc)',
+    image: '/images/optimized/home/highlight-cbc-hacks-v2.webp',
+    wip: true,
+    Preview: ClaudeBuilderClubPreview,
   },
   {
     title: 'McGill Chinese Students’ Society',
@@ -58,7 +63,7 @@ export const ProjectCard: React.FC<{ project: HighlightedProject; priority: bool
   project,
   priority,
 }) => {
-  const { title, description, href, tint, image, Preview } = project;
+  const { title, description, href, tint, image, wip, Preview } = project;
   const external = href.startsWith('http');
 
   const [previewing, setPreviewing] = React.useState(false);
@@ -93,6 +98,14 @@ export const ProjectCard: React.FC<{ project: HighlightedProject; priority: bool
           sizes="(max-width: 559px) 100vw, (max-width: 1279px) 50vw, 632px"
           className="pointer-events-none select-none object-cover"
         />
+        {/* Sits under the preview, so the video covers it while it plays. */}
+        {wip && (
+          <span className="pointer-events-none absolute right-2 top-2 rounded-[6px] bg-[#FFC000]/50 backdrop-blur-md px-2 py-1 text-xs font-medium leading-none text-[#18181b] md:right-3 md:top-3">
+            <abbr title="Work in progress" className="no-underline">
+              WIP
+            </abbr>
+          </span>
+        )}
         {Preview && <Preview active={previewing} />}
       </div>
       <div className="flex flex-col gap-1">

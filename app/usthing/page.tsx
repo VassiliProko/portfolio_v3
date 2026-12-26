@@ -17,7 +17,6 @@ const usthingJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: 'USThing',
   description:
     'A grade distribution feature demo built for USThing, the student-driven all-in-one app for HKUST.',
   alternates: {

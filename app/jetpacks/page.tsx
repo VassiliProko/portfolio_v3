@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
+import { MoreProjects } from '@/src/components/layout/MoreProjects';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
 import { CASE_STUDY_OVERVIEW_COLUMNS_CLASS } from '@/src/constants/caseStudy';
 import { JetpacksBrandFamilyBoard } from '@/src/components/ui/JetpacksBrandFamilyBoard';
@@ -26,7 +27,6 @@ const jetpacksJsonLd = {
 };
 
 export const metadata: Metadata = {
-  title: 'Jetpacks',
   description:
     'Brand design for Jetpacks, an AI-powered study workspace — including the chicken-with-jetpacks mascot and supporting graphics.',
   alternates: {
@@ -113,6 +113,7 @@ export default function JetpacksCaseStudyPage() {
       <JetpacksWavingAnimation caption="heyyy" />
       <JetpacksChatBoard />
       <JetpacksPlanBoard />
+      <MoreProjects title="See more" current="/jetpacks" />
       </CaseStudyLayout>
     </>
   );
