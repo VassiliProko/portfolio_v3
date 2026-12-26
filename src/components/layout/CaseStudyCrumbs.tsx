@@ -11,9 +11,7 @@ export const CASE_STUDY_TITLES: Record<string, string> = {
   '/claudebuilderclub': 'Claude Builder Club',
   '/prettify-minerva': 'Prettify Minerva',
   '/mcss': 'McGill Chinese Students’ Society',
-  '/jetpacks': 'Jetpacks',
   '/usthing': 'USThing',
-  '/dojo-icons': 'RevisionDojo Icons',
 };
 
 function crumbMotion(reduced: boolean | null, delay: number) {

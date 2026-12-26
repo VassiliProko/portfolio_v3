@@ -111,10 +111,6 @@
 
   /* Case study: Jetpacks media boards in dark mode, same slate as the logo card */
   --color-jetpacks-media-bg: #242424;
-  /* General Learning family lockup — always black, both themes */
-  --color-jetpacks-board-bg: #000000;
-  --color-jetpacks-tag-bg: #ffffff;
-  --color-jetpacks-tag-text: #000000;
   /* Work showcase: Jetpacks logo card */
   --color-jetpacks-showcase-bg: #0e0e11;
 

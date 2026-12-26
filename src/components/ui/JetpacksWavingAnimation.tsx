@@ -45,11 +45,6 @@ function balance(text: string): string {
   return best.rows.join('\n');
 }
 
-type JetpacksWavingAnimationProps = {
-  /** Subtitle paragraph under the animation. */
-  caption?: React.ReactNode;
-};
-
 /** A speech bubble with its tail at the bottom right. Longer lines wrap and grow up and to the left.
  *  Everything is sized by the chick's width, so the two scale together. It sits high enough to clear the chick's crest when it leans over to wave. */
 function SpeechBubble({ text, still }: { text: string; still: boolean }) {
@@ -144,18 +139,5 @@ export function JetpacksWavingTile({ className, talks = false }: JetpacksWavingT
         )}
       </div>
     </div>
-  );
-}
-
-export function JetpacksWavingAnimation({ caption }: JetpacksWavingAnimationProps) {
-  return (
-    <figure className={cn('m-0 flex w-full flex-col', caption ? 'gap-2xs' : 'gap-0')}>
-      <JetpacksWavingTile />
-      {caption ? (
-        <figcaption className="flex w-full flex-col gap-2xs">
-          <div className="type-paragraph m-0 text-text [&_p]:m-0">{caption}</div>
-        </figcaption>
-      ) : null}
-    </figure>
   );
 }

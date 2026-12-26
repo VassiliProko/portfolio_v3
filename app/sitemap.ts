@@ -11,8 +11,6 @@ const PAGES = [
   { path: '/generallearning', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/claudebuilderclub', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/prettify-minerva', priority: 0.9, changeFrequency: 'monthly' },
-  { path: '/dojo-icons', priority: 0.9, changeFrequency: 'monthly' },
-  { path: '/jetpacks', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/mcss', priority: 0.9, changeFrequency: 'monthly' },
 ] as const;
 
