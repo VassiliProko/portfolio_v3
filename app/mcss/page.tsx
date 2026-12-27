@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { PAGES } from '@/src/constants/pages';
+import { caseStudyJsonLd, pageMetadata } from '@/src/utils/page-metadata';
 import Image from 'next/image';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
 import { MoreProjects } from '@/src/components/layout/MoreProjects';
@@ -10,22 +12,13 @@ import { PausableVideo } from '@/src/components/ui/PausableVideo';
 
 const IMAGES = '/images/optimized/mcss';
 
-const mcssJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CreativeWork',
+const mcssJsonLd = caseStudyJsonLd(PAGES.mcss, {
   name: 'McGill Chinese Students’ Society Website and Graphics',
-  url: 'https://www.vassiliprokopenko.com/mcss',
-  description: 'Website and graphics for the McGill Chinese Students’ Society.',
-  author: { '@id': 'https://www.vassiliprokopenko.com/#person' },
-  mainEntityOfPage: 'https://www.vassiliprokopenko.com/mcss',
-};
+  keywords: ['web design', 'illustration', 'McGill University'],
+  sameAs: ['https://mcss.ca/'],
+});
 
-export const metadata: Metadata = {
-  description: 'Website and graphics for McGill’s Chinese student community.',
-  alternates: {
-    canonical: '/mcss',
-  },
-};
+export const metadata: Metadata = pageMetadata(PAGES.mcss);
 
 const MCSS_OVERVIEW = (
   <p>

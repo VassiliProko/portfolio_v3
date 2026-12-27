@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { PAGES } from '@/src/constants/pages';
+import { caseStudyJsonLd, pageMetadata } from '@/src/utils/page-metadata';
 import { CaseStudyLayout } from '@/src/components/layout/CaseStudyLayout';
 import { MoreProjects } from '@/src/components/layout/MoreProjects';
 import { CaseStudyHeading } from '@/src/components/ui/CaseStudyHeading';
@@ -12,26 +14,19 @@ import { PrettifyMinervaRedditComment } from '@/src/components/ui/PrettifyMinerv
 import { cn } from '@/src/utils/cn';
 import { JsonLd } from '@/src/components/JsonLd';
 
-const prettifyMinervaJsonLd = {
-  '@context': 'https://schema.org',
+const prettifyMinervaJsonLd = caseStudyJsonLd(PAGES.prettifyMinerva, {
   '@type': 'SoftwareApplication',
   name: 'Prettify Minerva',
   applicationCategory: 'BrowserApplication',
   operatingSystem: 'Google Chrome',
-  url: 'https://www.vassiliprokopenko.com/prettify-minerva',
-  description:
-    'JavaScript browser extension that redesigns and modernizes McGill University’s Minerva student portal.',
-  author: { '@id': 'https://www.vassiliprokopenko.com/#person' },
-  mainEntityOfPage: 'https://www.vassiliprokopenko.com/prettify-minerva',
-};
+  keywords: ['product design', 'JavaScript', 'Chrome extension', 'McGill University'],
+  sameAs: [
+    'https://chromewebstore.google.com/detail/gligldkmadhkgfbomifkomimankgljji',
+    'https://github.com/VassiliProko/prettify_minerva',
+  ],
+});
 
-export const metadata: Metadata = {
-  description:
-    "Improving the appearance of Minerva, McGill's central university portal.",
-  alternates: {
-    canonical: '/prettify-minerva',
-  },
-};
+export const metadata: Metadata = pageMetadata(PAGES.prettifyMinerva);
 
 const CHROME_WEB_STORE_URL =
   'https://chromewebstore.google.com/detail/gligldkmadhkgfbomifkomimankgljji?utm_source=item-share-cb';

@@ -11,9 +11,10 @@ import { HomeEnterAnimationProvider } from '@/src/contexts/HomeEnterAnimationCon
 import { Analytics } from "@vercel/analytics/next";
 import { PostHogInit } from '@/src/components/PostHogInit';
 import { JsonLd } from '@/src/components/JsonLd';
+import { PAGES } from '@/src/constants/pages';
+import { SITE_NAME, SITE_URL } from '@/src/utils/page-metadata';
 import { getLastUpdatedIso } from '@/src/utils/get-last-updated-iso';
 
-const SITE_URL = 'https://www.vassiliprokopenko.com';
 const LAST_MODIFIED = getLastUpdatedIso();
 
 const siteJsonLd = {
@@ -22,28 +23,26 @@ const siteJsonLd = {
     {
       '@type': 'Person',
       '@id': `${SITE_URL}/#person`,
-      name: 'Vassili Prokopenko',
+      name: SITE_NAME,
       url: SITE_URL,
       image: `${SITE_URL}/images/optimized/about/about.jpg`,
-      jobTitle: 'Multidisciplinary Product, Brand, and Web Designer',
-      description:
-        'Multidisciplinary designer and Business Analytics student at McGill University creating digital products, visual systems, and web experiences.',
-      alumniOf: {
+      jobTitle: 'Product, Brand and Web Designer',
+      description: PAGES.about.description,
+      affiliation: {
         '@type': 'CollegeOrUniversity',
         name: 'McGill University',
+        sameAs: 'https://www.mcgill.ca/',
       },
-      worksFor: {
-        '@type': 'Organization',
-        name: 'General Learning',
-      },
-      sameAs: ['https://www.linkedin.com/in/vassili-prokopenko'],
+      knowsAbout: ['Product design', 'Brand design', 'Web design', 'Illustration', 'Animation', 'Figma', 'Rive', 'JavaScript'],
+      award: ['HackTheEast hackathon winner', 'Discord Snowsgiving Best Digital Art Prize'],
+      sameAs: ['https://www.linkedin.com/in/vassili-prokopenko', 'https://github.com/VassiliProko'],
     },
     {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: 'Vassili Prokopenko',
-      description: 'Portfolio of Vassili Prokopenko, a multidisciplinary product, brand, and web designer.',
+      name: SITE_NAME,
+      description: PAGES.home.description,
       publisher: { '@id': `${SITE_URL}/#person` },
       dateModified: LAST_MODIFIED,
     },
@@ -75,29 +74,14 @@ const satisfy = localFont({
   fallback: ['cursive'],
 });
 
+// Only what every page shares. The 404 page inherits this, so nothing here should point at the home page.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  // The tab says this on every page, so pages don't set their own title.
-  title: 'Vassili Prokopenko',
-  description:
-    'Portfolio of Vassili Prokopenko, a multidisciplinary product, brand, and web designer creating digital products, visual systems, and interactive experiences.',
-  authors: [{ name: 'Vassili Prokopenko', url: SITE_URL }],
-  creator: 'Vassili Prokopenko',
-  openGraph: {
-    title: 'Vassili Prokopenko — Designer',
-    description:
-      'Selected product design, branding, illustration, motion, and web experiences by Vassili Prokopenko.',
-    url: SITE_URL,
-    siteName: 'Vassili Prokopenko',
-    type: 'website',
-    locale: 'en_US',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Vassili Prokopenko — Designer',
-    description:
-      'Selected product design, branding, illustration, motion, and web experiences by Vassili Prokopenko.',
-  },
+  // For pages without their own title, such as the 404.
+  title: SITE_NAME,
+  description: PAGES.home.description,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
 };
 
 export default function RootLayout({

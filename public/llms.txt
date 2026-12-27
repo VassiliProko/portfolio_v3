@@ -1,23 +1,37 @@
 # Vassili Prokopenko
 
-Multidisciplinary product, brand, and web designer; Business Analytics student at McGill University.
+> Vassili Prokopenko is a product, brand and web designer studying Business Analytics at McGill University in Montreal. The work covers digital products, mascots, icons, animations and websites, designed and built in code. Most recently, Vassili was a design intern at General Learning (YC F24), whose products are used by 1,500,000+ students.
 
-Vassili creates thoughtful digital products, visual systems, and interactive web experiences for education, student communities, and consumer tools. Experience includes product design at General Learning (YC F24), web design and development, Figma, JavaScript, Next.js, Rive, and AI prototyping.
+- Website: https://www.vassiliprokopenko.com
+- Known for: Prettify Minerva, a Chrome extension with 1,000+ installs and 200+ active users; design at General Learning (YC F24) across OnePrep, RevisionDojo, MathsGenie and Jetpacks
+- Skills: product design, brand design, web design and development, illustration, animation
+- Tools: Figma, Rive, JavaScript, Next.js
+- Education: Business Analytics at McGill University, with an exchange year at HKUST in Hong Kong
+- Recognition: won the HackTheEast hackathon; won the Best Digital Art Prize (1 of 5 category winners) at Discord Snowsgiving
 
-## Core Content
+## Case studies
 
-- [Homepage](https://www.vassiliprokopenko.com/): Portfolio overview featuring product design, branding, illustration, web development, and interactive experiments.
-- [Prettify Minerva](https://www.vassiliprokopenko.com/prettify-minerva): Designed and built a JavaScript Chrome extension that modernizes McGill's Minerva portal; 1,000+ installs and 200+ active users.
-- [About and Experience](https://www.vassiliprokopenko.com/about): Background, product design experience, education at McGill University, and community work.
-- [Contact / Hire](mailto:vassiligb12@gmail.com): Contact Vassili for product design, brand design, web design, and creative collaboration.
+- [General Learning (YC F24)](https://www.vassiliprokopenko.com/generallearning): Design internship, Summer 2026, Hong Kong. Designed three shipped features that bring students back to OnePrep, led the mascot design for Jetpacks (an AI study workspace), and helped craft 50+ RevisionDojo icons and badges, some animated in Rive.
+- [Prettify Minerva](https://www.vassiliprokopenko.com/prettify-minerva): Independent project, 2025–2026. Designed and built a Chrome extension that restyles Minerva, McGill University's student portal. It began as a Reddit post with 70k+ impressions and now has 1,000+ installs and 200+ active users.
+- [Claude Builder Club](https://www.vassiliprokopenko.com/claudebuilderclub): Designer, November 2026 to present. Helping organize and design the 2nd annual Claude Builder Club hackathon at McGill, including its website. Work in progress.
+- [McGill Chinese Students' Society](https://www.vassiliprokopenko.com/mcss): Designer, October 2024 to present. Website identity inspired by cassettes, digicams and mahjong tiles, plus the membership card and team posters.
 
-## Additional Selected Work
+## More pages
 
-- [OnePrep Product Tour](https://www.vassiliprokopenko.com/): Onboarding and product-tour design for OnePrep.
-- [Test UI](https://www.vassiliprokopenko.com/): Visual, scannable test-card concepts for OnePrep's predicted tests experience.
-- [Coursework Grader](https://www.vassiliprokopenko.com/): Responsive light- and dark-mode Rive animation for RevisionDojo's coursework grader.
-- [MCSS Website](https://mcss.ca/): Website design and development for the McGill Chinese Students' Society.
-- [Oasis Visual Workspace](https://www.vassiliprokopenko.com/): A macOS visual workspace for browsing design and art inspiration stored in Markdown.
-- [Figma Summer Camp](https://www.vassiliprokopenko.com/): A bento animation created during Figma Summer Camp, Cohort 02.
-- [Illustration](https://www.vassiliprokopenko.com/): Selected digital illustration, including the prize-winning Discord Snowsgiving Wumpus artwork and Yinlin fan art.
-- [Resume / CV](https://docs.google.com/document/d/1W0-QIjajoPcEnDEO99qnTczTWo3l3Wu7W1VPZ29Igfw/edit?usp=sharing): Experience, education, skills, and selected achievements.
+- [Home](https://www.vassiliprokopenko.com/): Introduction and the four featured projects.
+- [Play](https://www.vassiliprokopenko.com/play): Illustrations and side projects, including a macOS visual workspace, the prize-winning Discord Snowsgiving artwork, Yinlin fan art and the HKUST Dragon Boat tee.
+- [About](https://www.vassiliprokopenko.com/about): Background, photos, and how a year in Hong Kong led to hackathons and design.
+
+## Contact
+
+- [Email](mailto:vassiligb12@gmail.com): vassiligb12@gmail.com
+- [LinkedIn](https://www.linkedin.com/in/vassili-prokopenko)
+- [GitHub](https://github.com/VassiliProko)
+- [Resume](https://docs.google.com/document/d/1W0-QIjajoPcEnDEO99qnTczTWo3l3Wu7W1VPZ29Igfw/edit?usp=sharing)
+
+## Optional
+
+- [Prettify Minerva on the Chrome Web Store](https://chromewebstore.google.com/detail/gligldkmadhkgfbomifkomimankgljji)
+- [Prettify Minerva source code](https://github.com/VassiliProko/prettify_minerva)
+- [Claude Builder Club hackathon website](https://www.claudebuildersmcgill.ca/hackathon)
+- [MCSS website](https://mcss.ca/)
