@@ -4,15 +4,15 @@ import type { PageInfo } from '@/src/utils/page-metadata';
 export const PAGES = {
   home: {
     path: '/',
-    title: 'Vassili Prokopenko — Product, Brand & Web Designer',
+    title: 'Vassili Prokopenko',
     description:
-      'Portfolio of Vassili Prokopenko, a product, brand and web designer studying at McGill University. Previously a design intern at General Learning (YC F24).',
+      'Vassili Prokopenko is a designer working across product, brand, graphics, animation, web and code. Previously a design intern at General Learning (YC F24).',
     image: '/images/og/home.jpg',
     imageAlt: 'Vassili Prokopenko, designer, with covers of four projects',
   },
   play: {
     path: '/play',
-    title: 'Vassili Prokopenko — Play: Illustrations & Side Projects',
+    title: 'Vassili Prokopenko — Play',
     description:
       'Illustrations and side projects by Vassili Prokopenko, including a macOS visual workspace, prize-winning Discord Snowsgiving art and a dragon boat tee.',
     image: '/images/og/play.jpg',

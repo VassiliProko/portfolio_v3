@@ -88,7 +88,7 @@ export const HomeIntroSection: React.FC = () => {
     >
       {/* Play and About have their own. */}
       {isHome ? (
-        <h1 className="sr-only">Vassili Prokopenko — multidisciplinary product, brand, and web designer</h1>
+        <h1 className="sr-only">Vassili Prokopenko, designer across product, brand, graphics, animation and web</h1>
       ) : null}
       <div className="flex w-full flex-col gap-3">
         <p className={PAGE_INTRO_LABEL_CLASS}>Designer</p>

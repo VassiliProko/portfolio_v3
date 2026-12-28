@@ -1,10 +1,11 @@
 # Vassili Prokopenko
 
-> Vassili Prokopenko is a product, brand and web designer studying Business Analytics at McGill University in Montreal. The work covers digital products, mascots, icons, animations and websites, designed and built in code. Most recently, Vassili was a design intern at General Learning (YC F24), whose products are used by 1,500,000+ students.
+> Vassili Prokopenko is a designer who works across mediums and technology: product, brand, graphics, illustration, animation and web. Projects range from app features, mascots and icons to posters, websites and a Chrome extension, often taken from the first design through to working code. Vassili studies Business Analytics at McGill University in Montreal. Most recently, Vassili was a design intern at General Learning (YC F24), whose products are used by 1,500,000+ students.
 
 - Website: https://www.vassiliprokopenko.com
 - Known for: Prettify Minerva, a Chrome extension with 1,000+ installs and 200+ active users; design at General Learning (YC F24) across OnePrep, RevisionDojo, MathsGenie and Jetpacks
-- Skills: product design, brand design, web design and development, illustration, animation
+- Role: designer, best described simply as "designer" because the work isn't limited to one specialty
+- Works across: product and UI, brand and mascots, graphics and posters, icons and illustration, animation, web design and front-end code
 - Tools: Figma, Rive, JavaScript, Next.js
 - Education: Business Analytics at McGill University, with an exchange year at HKUST in Hong Kong
 - Recognition: won the HackTheEast hackathon; won the Best Digital Art Prize (1 of 5 category winners) at Discord Snowsgiving
