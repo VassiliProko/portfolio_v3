@@ -105,7 +105,7 @@ const PREPPY_REST_MS = 2000;
 
 /**
  * OnePrep's mascot sending some love, as a sign-off at the end of the case study. It plays once, rests, then goes
- * again. This copy of the .riv differs from the original: its timeline runs at 0.75 speed, and the last small heart
+ * again. This copy of the .riv differs from the original: its timeline runs at 0.99 speed, and the last small heart
  * fades out by the final frame (114), so none hangs in the air during the rest. Redo both if it is re-exported.
  */
 export function PreppyLoveTile() {
